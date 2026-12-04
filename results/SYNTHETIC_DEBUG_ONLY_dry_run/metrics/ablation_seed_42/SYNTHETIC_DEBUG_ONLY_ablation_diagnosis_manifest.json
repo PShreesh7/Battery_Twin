@@ -4,8 +4,8 @@
   "paper_eligible": false,
   "soh_definition": "capacity / first_valid_discharge_capacity",
   "seed": 42,
-  "timestamp_utc": "2026-12-04T12:01:29.278105+00:00",
-  "git_commit": "c384c47386c8a771b4988199a238297ee4b351d1",
+  "timestamp_utc": "2026-12-04T12:03:22.372505+00:00",
+  "git_commit": "33e4961ba8d0d6fbc4b86991910889d417642b31",
   "package_versions": {
     "python": "3.10.11",
     "torch": "2.14.0+cpu",

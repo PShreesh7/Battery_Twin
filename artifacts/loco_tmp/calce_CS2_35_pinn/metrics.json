@@ -1,0 +1,16 @@
+{
+  "experiment_id": "LOCO_calce_CS2_35_PINN",
+  "metadata": {
+    "best_val_loss": 0.003736685888725333
+  },
+  "final_metrics": {
+    "epoch": 60,
+    "train_loss": 0.0011855521866970737,
+    "train_data_loss": 0.0007730106840229026,
+    "train_phys_loss": 0.0019130530816492746,
+    "val_loss": 0.003889596181882856,
+    "val_data_loss": 0.0025361700797172184,
+    "val_phys_loss": 0.006767093427091216,
+    "lr": 0.000125
+  }
+}

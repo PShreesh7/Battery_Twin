@@ -1,0 +1,27 @@
+% SYNTHETIC_DEBUG_ONLY_4-Configuration Ablation Summary (PPV flagged: both Plausibility Score and 100-ViolationRate reported)
+\begin{table}[htbp]
+\centering
+\caption{Ablation of Physics Residual ($\alpha$) and Monotonicity ($\beta$) Weights (SYNTHETIC\_DEBUG\_ONLY)}
+\begin{tabular}{llcccccc}
+\hline
+Form. & Dataset & $(\alpha, \beta)$ & RMSE & MAE & Plaus. & $100{-}$Viol (\%) & Viol Rate (\%) \\
+\hline
+CURRENT & CALCE & (0.0, 0.0) & 0.1654$\pm$0.0149 & 0.1476$\pm$0.0097 & 100.0 & 100.00 & 0.00 \\
+CURRENT & CALCE & (0.0, 0.05) & 0.1654$\pm$0.0149 & 0.1476$\pm$0.0097 & 100.0 & 100.00 & 0.00 \\
+CURRENT & CALCE & (0.2, 0.0) & 0.2154$\pm$0.0086 & 0.2010$\pm$0.0073 & 100.0 & 100.00 & 0.00 \\
+CURRENT & CALCE & (0.2, 0.05) & 0.2198$\pm$0.0122 & 0.2055$\pm$0.0097 & 100.0 & 100.00 & 0.00 \\
+CURRENT & NASA & (0.0, 0.0) & 0.0883$\pm$0.0257 & 0.0820$\pm$0.0247 & 94.7 & 97.37 & 2.63 \\
+CURRENT & NASA & (0.0, 0.05) & 0.0883$\pm$0.0257 & 0.0820$\pm$0.0247 & 94.7 & 97.37 & 2.63 \\
+CURRENT & NASA & (0.2, 0.0) & 0.1582$\pm$0.0521 & 0.1547$\pm$0.0515 & 97.4 & 98.68 & 1.32 \\
+CURRENT & NASA & (0.2, 0.05) & 0.1585$\pm$0.0495 & 0.1548$\pm$0.0490 & 100.0 & 100.00 & 0.00 \\
+FIXED & CALCE & (0.0, 0.0) & 0.1624$\pm$0.0072 & 0.1458$\pm$0.0048 & 99.7 & 99.84 & 0.16 \\
+FIXED & CALCE & (0.0, 0.05) & 0.1590$\pm$0.0053 & 0.1422$\pm$0.0068 & 99.7 & 99.84 & 0.16 \\
+FIXED & CALCE & (0.2, 0.0) & 0.1563$\pm$0.0143 & 0.1392$\pm$0.0098 & 97.2 & 98.58 & 1.42 \\
+FIXED & CALCE & (0.2, 0.05) & 0.1554$\pm$0.0147 & 0.1382$\pm$0.0100 & 97.2 & 98.58 & 1.42 \\
+FIXED & NASA & (0.0, 0.0) & 0.0572$\pm$0.0116 & 0.0518$\pm$0.0111 & 81.2 & 90.63 & 9.37 \\
+FIXED & NASA & (0.0, 0.05) & 0.0608$\pm$0.0097 & 0.0554$\pm$0.0087 & 81.2 & 90.63 & 9.37 \\
+FIXED & NASA & (0.2, 0.0) & 0.0652$\pm$0.0244 & 0.0600$\pm$0.0239 & 83.9 & 91.95 & 8.05 \\
+FIXED & NASA & (0.2, 0.05) & 0.0604$\pm$0.0102 & 0.0552$\pm$0.0104 & 82.5 & 91.29 & 8.71 \\
+\hline
+\end{tabular}
+\end{table}

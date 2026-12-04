@@ -1,0 +1,40 @@
+{
+  "provenance": "SYNTHETIC",
+  "seed": 42,
+  "n_cells": 8,
+  "cells_included": [
+    "B0005",
+    "B0006",
+    "B0007",
+    "B0018",
+    "CS2_35",
+    "CS2_36",
+    "CS2_37",
+    "CS2_38"
+  ],
+  "missing_calce_cells": [
+    "CS2_33",
+    "CS2_34"
+  ],
+  "power_limitation_note": "Sample size n=8 (missing ['CS2_33', 'CS2_34']) severely limits statistical power for non-parametric Wilcoxon and paired t-tests.",
+  "tests": [
+    {
+      "comparison": "Hybrid PINN vs Physics-Only",
+      "n_cells": 8,
+      "mean_diff_rmse": -0.0441,
+      "paired_t_stat": -4.3528,
+      "paired_t_p": 0.003343,
+      "wilcoxon_stat": 1.0,
+      "wilcoxon_p": 0.015625
+    },
+    {
+      "comparison": "Hybrid PINN vs AI-Only (LSTM)",
+      "n_cells": 8,
+      "mean_diff_rmse": 0.01171,
+      "paired_t_stat": 3.1551,
+      "paired_t_p": 0.016037,
+      "wilcoxon_stat": 3.0,
+      "wilcoxon_p": 0.039062
+    }
+  ]
+}

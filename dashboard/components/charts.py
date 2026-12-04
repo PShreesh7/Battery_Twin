@@ -21,9 +21,16 @@ FONT_FAMILY = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, san
 MONO_FONT = "'JetBrains Mono', Consolas, monospace"
 
 
-def apply_industrial_layout(fig: go.Figure, title_text: str, x_title: str, y_title: str) -> go.Figure:
+def apply_industrial_layout(
+    fig: go.Figure,
+    title_text: str,
+    x_title: str,
+    y_title: str,
+    height: int = 430
+) -> go.Figure:
     """Applies standardized Industrial Intelligence Console layout to a Plotly figure."""
     fig.update_layout(
+        height=height,
         title=dict(
             text=f"<b>{title_text}</b>",
             font=dict(family=FONT_FAMILY, size=15, color=COLOR_INK),
@@ -31,7 +38,7 @@ def apply_industrial_layout(fig: go.Figure, title_text: str, x_title: str, y_tit
             xanchor="left",
             y=0.96
         ),
-        margin=dict(l=55, r=40, t=55, b=45),
+        margin=dict(l=55, r=35, t=65, b=48),
         plot_bgcolor=COLOR_BG,
         paper_bgcolor=COLOR_BG,
         font=dict(family=FONT_FAMILY, color=COLOR_SLATE, size=12),
@@ -49,7 +56,7 @@ def apply_industrial_layout(fig: go.Figure, title_text: str, x_title: str, y_tit
             xanchor="right",
             x=1.0,
             font=dict(family=FONT_FAMILY, size=11, color=COLOR_INK),
-            bgcolor="rgba(255, 255, 255, 0.8)",
+            bgcolor="rgba(255, 255, 255, 0.9)",
             bordercolor=COLOR_BORDER,
             borderwidth=1
         ),
@@ -80,8 +87,7 @@ def apply_industrial_layout(fig: go.Figure, title_text: str, x_title: str, y_tit
 def create_capacity_chart(df: pd.DataFrame, cell_id: str, init_cap: float) -> go.Figure:
     """Creates a degradation curve showing historical capacity and 80% EOL threshold."""
     fig = go.Figure()
-    
-    # Capacity degradation trace
+
     fig.add_trace(go.Scatter(
         x=df["cycle"],
         y=df["capacity"],
@@ -91,8 +97,7 @@ def create_capacity_chart(df: pd.DataFrame, cell_id: str, init_cap: float) -> go
         marker=dict(size=4, color=COLOR_ACCENT_TEAL),
         hovertemplate="Cycle %{x}<br>Capacity: <b>%{y:.4f} Ah</b><extra></extra>"
     ))
-    
-    # 80% EOL threshold line
+
     eol_val = init_cap * 0.80
     fig.add_hline(
         y=eol_val,
@@ -102,9 +107,9 @@ def create_capacity_chart(df: pd.DataFrame, cell_id: str, init_cap: float) -> go
         annotation_text=f"80% EOL Threshold ({eol_val:.3f} Ah)",
         annotation_position="bottom right",
         annotation_font=dict(family=MONO_FONT, size=11, color=COLOR_CRITICAL),
-        annotation_bgcolor="rgba(253, 236, 238, 0.8)"
+        annotation_bgcolor="rgba(253, 236, 238, 0.85)"
     )
-    
+
     apply_industrial_layout(
         fig,
         title_text=f"Capacity Degradation History — Cell {cell_id}",
@@ -122,39 +127,51 @@ def create_overview_degradation_chart(
     upper_bound: list = None,
     init_cap: float = 2.0,
     cell_id: str = "B0005",
-    model_name: str = "PINN"
+    model_name: str = "PINN",
+    inspected_cycle: int = None,
+    overlay_models: dict = None,
 ) -> go.Figure:
     """
-    Creates an all-in-one capacity-vs-cycle chart for Overview Mode:
-    Includes historical measurements, forecast trajectory, forecast boundary,
-    EOL threshold, and optional uncertainty bands.
+    Creates an interactive capacity-vs-cycle chart for Overview Mode:
+    Includes historical measurements, forecast trajectory, optional inspected-cycle cursor,
+    optional multi-model overlay, forecast boundary, EOL threshold, and uncertainty bands.
     """
     fig = go.Figure()
-    
-    # 1. Historical capacity
+
+    # Subtle shaded forecast horizon zone
+    if len(forecast_cycles) > 1:
+        fig.add_vrect(
+            x0=forecast_cycles[0],
+            x1=forecast_cycles[-1],
+            fillcolor="rgba(8, 127, 140, 0.04)",
+            layer="below",
+            line_width=0,
+        )
+
+    # 1. Historical measured capacity
     fig.add_trace(go.Scatter(
         x=hist_df["cycle"],
         y=hist_df["capacity"],
         mode="lines",
-        name="Historical Measured",
-        line=dict(color=COLOR_INK, width=2.2),
+        name="Observed History",
+        line=dict(color=COLOR_INK, width=2.4),
         hovertemplate="Observed Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
     ))
-    
-    # 2. 90% Confidence Interval envelope (if PINN / provided)
+
+    # 2. Uncertainty envelope (if provided)
     if lower_bound is not None and upper_bound is not None:
         fig.add_trace(go.Scatter(
             x=list(forecast_cycles) + list(forecast_cycles)[::-1],
             y=list(upper_bound) + list(lower_bound)[::-1],
             fill="toself",
-            fillcolor="rgba(8, 127, 140, 0.15)",
-            line=dict(color="rgba(8, 127, 140, 0.3)", width=1),
+            fillcolor="rgba(8, 127, 140, 0.14)",
+            line=dict(color="rgba(8, 127, 140, 0.25)", width=1),
             hoverinfo="skip",
             showlegend=True,
-            name="90% Confidence Interval (MC Dropout)"
+            name="90% Interval (MC Dropout)"
         ))
-        
-    # 3. Forecast trajectory
+
+    # 3. Primary selected model forecast
     model_lower = model_name.lower()
     color_map = {
         "pinn": COLOR_ACCENT_TEAL,
@@ -162,18 +179,51 @@ def create_overview_degradation_chart(
         "physics": COLOR_PHYSICS_BASELINE
     }
     f_color = color_map.get(model_lower, COLOR_ACCENT_TEAL)
-    
+
     fig.add_trace(go.Scatter(
         x=forecast_cycles,
         y=forecast_caps,
         mode="lines+markers",
         name=f"Forecast ({model_name.upper()})",
-        line=dict(color=f_color, width=2.6),
+        line=dict(color=f_color, width=2.8),
         marker=dict(size=4, color=f_color),
-        hovertemplate="Forecast Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
+        hovertemplate=f"{model_name.upper()} Cycle %{{x}}: <b>%{{y:.4f}} Ah</b><extra></extra>"
     ))
-    
-    # 4. Vertical Forecast Boundary Line
+
+    # 4. Optional comparison overlays
+    if overlay_models:
+        style_map = {
+            "pinn": dict(color=COLOR_ACCENT_TEAL, dash="solid", label="Hybrid PINN"),
+            "ai": dict(color=COLOR_AI_BASELINE, dash="dashdot", label="AI-Only LSTM"),
+            "physics": dict(color=COLOR_PHYSICS_BASELINE, dash="dot", label="Physics-Only"),
+        }
+        for m_key, m_vals in overlay_models.items():
+            if m_key.lower() == model_lower:
+                continue
+            st_cfg = style_map.get(m_key.lower(), dict(color=COLOR_SLATE, dash="dash", label=m_key.upper()))
+            fig.add_trace(go.Scatter(
+                x=forecast_cycles,
+                y=m_vals,
+                mode="lines",
+                name=f"Compare: {st_cfg['label']}",
+                line=dict(color=st_cfg["color"], width=2.0, dash=st_cfg["dash"]),
+                hovertemplate=f"{st_cfg['label']} Cycle %{{x}}: <b>%{{y:.4f}} Ah</b><extra></extra>"
+            ))
+
+    # 5. Inspected cycle marker (linked to interactive cycle scrubber)
+    if inspected_cycle is not None and not hist_df.empty:
+        match = hist_df[hist_df["cycle"] == inspected_cycle]
+        if not match.empty:
+            fig.add_trace(go.Scatter(
+                x=[int(match["cycle"].iloc[0])],
+                y=[float(match["capacity"].iloc[0])],
+                mode="markers",
+                name=f"Inspected Cycle ({inspected_cycle})",
+                marker=dict(size=10, color=COLOR_ACCENT_TEAL, line=dict(color="#FFFFFF", width=2)),
+                hovertemplate="Inspected Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
+            ))
+
+    # 6. Vertical Forecast Boundary Line
     if len(forecast_cycles) > 0:
         split_c = forecast_cycles[0]
         fig.add_vline(
@@ -181,12 +231,12 @@ def create_overview_degradation_chart(
             line_dash="dot",
             line_color=COLOR_SLATE,
             line_width=1.5,
-            annotation_text="Forecast Boundary",
+            annotation_text="Forecast Origin",
             annotation_position="top left",
             annotation_font=dict(family=MONO_FONT, size=10, color=COLOR_SLATE)
         )
-    
-    # 5. 80% EOL Threshold line
+
+    # 7. 80% EOL Threshold line
     eol_val = init_cap * 0.80
     fig.add_hline(
         y=eol_val,
@@ -196,14 +246,94 @@ def create_overview_degradation_chart(
         annotation_text=f"80% EOL Threshold ({eol_val:.3f} Ah)",
         annotation_position="bottom right",
         annotation_font=dict(family=MONO_FONT, size=11, color=COLOR_CRITICAL),
-        annotation_bgcolor="rgba(253, 236, 238, 0.8)"
+        annotation_bgcolor="rgba(253, 236, 238, 0.85)"
     )
-    
+
     apply_industrial_layout(
         fig,
-        title_text=f"Battery Capacity Degradation & Digital Twin Forecast — Cell {cell_id}",
+        title_text=f"Capacity Degradation & Model Forecast — Cell {cell_id}",
         x_title="Discharge Cycle",
-        y_title="Discharge Capacity (Ah)"
+        y_title="Discharge Capacity (Ah)",
+        height=450
+    )
+    return fig
+
+
+def create_multi_model_overlay_chart(
+    hist_df: pd.DataFrame,
+    actual_test_df: pd.DataFrame,
+    forecast_cycles: list,
+    model_predictions: dict,
+    init_cap: float,
+    cell_id: str,
+    selected_model: str = "pinn"
+) -> go.Figure:
+    """Plots Historical, Ground-Truth Test Window, and all 3 model forecasts on shared axes."""
+    fig = go.Figure()
+
+    if len(forecast_cycles) > 1:
+        fig.add_vrect(
+            x0=forecast_cycles[0],
+            x1=forecast_cycles[-1],
+            fillcolor="rgba(8, 127, 140, 0.04)",
+            layer="below",
+            line_width=0,
+        )
+
+    fig.add_trace(go.Scatter(
+        x=hist_df["cycle"],
+        y=hist_df["capacity"],
+        mode="lines",
+        name="Training History",
+        line=dict(color=COLOR_INK, width=2.0),
+        hovertemplate="Train Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
+    ))
+
+    if not actual_test_df.empty:
+        fig.add_trace(go.Scatter(
+            x=actual_test_df["cycle"],
+            y=actual_test_df["capacity"],
+            mode="lines",
+            name="Actual Future Ground Truth",
+            line=dict(color="#475569", width=2.0, dash="dot"),
+            hovertemplate="Ground Truth Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
+        ))
+
+    cfg = {
+        "physics": ("Physics-Only", COLOR_PHYSICS_BASELINE, "dash"),
+        "ai": ("AI-Only (LSTM)", COLOR_AI_BASELINE, "dashdot"),
+        "pinn": ("Hybrid PINN", COLOR_ACCENT_TEAL, "solid"),
+    }
+    for m_key, (label, color, dash) in cfg.items():
+        if m_key in model_predictions:
+            is_sel = m_key == selected_model.lower()
+            fig.add_trace(go.Scatter(
+                x=forecast_cycles,
+                y=model_predictions[m_key],
+                mode="lines+markers" if is_sel else "lines",
+                name=f"{label}{' (Active)' if is_sel else ''}",
+                line=dict(color=color, width=3.0 if is_sel else 2.0, dash=dash),
+                marker=dict(size=4) if is_sel else None,
+                hovertemplate=f"{label} Cycle %{{x}}: <b>%{{y:.4f}} Ah</b><extra></extra>"
+            ))
+
+    eol_val = init_cap * 0.80
+    fig.add_hline(
+        y=eol_val,
+        line_dash="dash",
+        line_color=COLOR_CRITICAL,
+        line_width=1.4,
+        annotation_text=f"80% EOL ({eol_val:.3f} Ah)",
+        annotation_position="bottom right",
+        annotation_font=dict(family=MONO_FONT, size=10, color=COLOR_CRITICAL)
+    )
+
+    apply_industrial_layout(
+        fig,
+        title_text=f"Three-Model Trajectory Comparison — Cell {cell_id}",
+        x_title="Discharge Cycle",
+        y_title="Discharge Capacity (Ah)",
+        height=440
     )
     return fig
 
@@ -218,10 +348,9 @@ def create_telemetry_chart(
     plot_df = df.copy()
     if cycle_min is not None and cycle_max is not None:
         plot_df = plot_df[(plot_df["cycle"] >= cycle_min) & (plot_df["cycle"] <= cycle_max)]
-        
+
     fig = go.Figure()
-    
-    # Voltage trace (Primary axis)
+
     fig.add_trace(go.Scatter(
         x=plot_df["cycle"],
         y=plot_df["voltage_mean"],
@@ -230,8 +359,7 @@ def create_telemetry_chart(
         line=dict(color=COLOR_ACCENT_TEAL, width=2.2),
         hovertemplate="Voltage: <b>%{y:.3f} V</b><extra></extra>"
     ))
-    
-    # Temperature trace (Secondary axis)
+
     fig.add_trace(go.Scatter(
         x=plot_df["cycle"],
         y=plot_df["temp_mean"],
@@ -241,15 +369,14 @@ def create_telemetry_chart(
         yaxis="y2",
         hovertemplate="Temp: <b>%{y:.1f} °C</b><extra></extra>"
     ))
-    
+
     apply_industrial_layout(
         fig,
         title_text=f"Multi-Signal Operating Telemetry — Cell {cell_id}",
         x_title="Cycle Number",
         y_title="Mean Voltage (V)"
     )
-    
-    # Configure secondary y-axis for temperature
+
     fig.update_layout(
         yaxis=dict(
             title=dict(text="Discharge Voltage (V)", font=dict(family=FONT_FAMILY, size=12, color=COLOR_ACCENT_TEAL)),
@@ -284,7 +411,7 @@ def create_detailed_telemetry_multipanel(
     plot_df = df.copy()
     if cycle_min is not None and cycle_max is not None:
         plot_df = plot_df[(plot_df["cycle"] >= cycle_min) & (plot_df["cycle"] <= cycle_max)]
-        
+
     fig = make_subplots(
         rows=3, cols=1,
         shared_xaxes=True,
@@ -295,8 +422,7 @@ def create_detailed_telemetry_multipanel(
             "Discharge Current Profile (A)"
         ]
     )
-    
-    # Subplot 1: Voltage
+
     fig.add_trace(
         go.Scatter(x=plot_df["cycle"], y=plot_df["voltage_mean"], name="Mean Voltage (V)", line=dict(color=COLOR_ACCENT_TEAL, width=2)),
         row=1, col=1
@@ -306,8 +432,7 @@ def create_detailed_telemetry_multipanel(
             go.Scatter(x=plot_df["cycle"], y=plot_df["voltage_max"], name="Max Voltage (V)", line=dict(color=COLOR_ACCENT_SAGE, width=1, dash="dot")),
             row=1, col=1
         )
-        
-    # Subplot 2: Temperature
+
     fig.add_trace(
         go.Scatter(x=plot_df["cycle"], y=plot_df["temp_mean"], name="Mean Temp (°C)", line=dict(color=COLOR_WARNING, width=2)),
         row=2, col=1
@@ -317,8 +442,7 @@ def create_detailed_telemetry_multipanel(
             go.Scatter(x=plot_df["cycle"], y=plot_df["temp_max"], name="Peak Temp (°C)", line=dict(color=COLOR_CRITICAL, width=1, dash="dot")),
             row=2, col=1
         )
-        
-    # Subplot 3: Current
+
     if "current_mean" in plot_df.columns:
         fig.add_trace(
             go.Scatter(x=plot_df["cycle"], y=plot_df["current_mean"], name="Mean Current (A)", line=dict(color=COLOR_INK, width=2)),
@@ -327,7 +451,7 @@ def create_detailed_telemetry_multipanel(
 
     fig.update_layout(
         height=620,
-        margin=dict(l=55, r=40, t=45, b=45),
+        margin=dict(l=55, r=40, t=55, b=45),
         plot_bgcolor=COLOR_BG,
         paper_bgcolor=COLOR_BG,
         font=dict(family=FONT_FAMILY, color=COLOR_SLATE, size=11),
@@ -347,12 +471,21 @@ def create_forecast_chart(
     model_name: str,
     lower_bound: list = None,
     upper_bound: list = None,
-    init_cap: float = 2.0
+    init_cap: float = 2.0,
+    actual_future_df: pd.DataFrame = None
 ) -> go.Figure:
     """Creates a prognostic trajectory chart with historical telemetry and forecast uncertainty."""
     fig = go.Figure()
-    
-    # Model color selection
+
+    if len(forecast_cycles) > 1:
+        fig.add_vrect(
+            x0=forecast_cycles[0],
+            x1=forecast_cycles[-1],
+            fillcolor="rgba(8, 127, 140, 0.04)",
+            layer="below",
+            line_width=0,
+        )
+
     model_lower = model_name.lower()
     if "pinn" in model_lower:
         forecast_color = COLOR_ACCENT_TEAL
@@ -361,17 +494,25 @@ def create_forecast_chart(
     else:
         forecast_color = COLOR_PHYSICS_BASELINE
 
-    # Historical measured trace
     fig.add_trace(go.Scatter(
         x=hist_df["cycle"],
         y=hist_df["capacity"],
         mode="lines",
-        name="Historical Measured",
-        line=dict(color=COLOR_INK, width=2),
+        name="Observed History",
+        line=dict(color=COLOR_INK, width=2.2),
         hovertemplate="Observed Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
     ))
-    
-    # Uncertainty envelope (90% Confidence Interval)
+
+    if actual_future_df is not None and not actual_future_df.empty:
+        fig.add_trace(go.Scatter(
+            x=actual_future_df["cycle"],
+            y=actual_future_df["capacity"],
+            mode="lines",
+            name="Actual Future Reference",
+            line=dict(color="#64748B", width=1.8, dash="dot"),
+            hovertemplate="Actual Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
+        ))
+
     if lower_bound is not None and upper_bound is not None:
         fig.add_trace(go.Scatter(
             x=list(forecast_cycles) + list(forecast_cycles)[::-1],
@@ -381,21 +522,19 @@ def create_forecast_chart(
             line=dict(color="rgba(8, 127, 140, 0.3)", width=1),
             hoverinfo="skip",
             showlegend=True,
-            name="90% Confidence Interval (MC Dropout)"
+            name="90% Uncertainty Band (MC Dropout)"
         ))
-    
-    # Forecast predicted trace
+
     fig.add_trace(go.Scatter(
         x=forecast_cycles,
         y=forecast_caps,
         mode="lines+markers",
         name=f"Forecast ({model_name})",
-        line=dict(color=forecast_color, width=2.5),
+        line=dict(color=forecast_color, width=2.6),
         marker=dict(size=4, color=forecast_color),
         hovertemplate="Forecast Cycle %{x}: <b>%{y:.4f} Ah</b><extra></extra>"
     ))
-    
-    # 80% EOL threshold line
+
     eol_val = init_cap * 0.80
     fig.add_hline(
         y=eol_val,
@@ -405,9 +544,9 @@ def create_forecast_chart(
         annotation_text=f"80% EOL Threshold ({eol_val:.3f} Ah)",
         annotation_position="bottom right",
         annotation_font=dict(family=MONO_FONT, size=11, color=COLOR_CRITICAL),
-        annotation_bgcolor="rgba(253, 236, 238, 0.8)"
+        annotation_bgcolor="rgba(253, 236, 238, 0.85)"
     )
-    
+
     apply_industrial_layout(
         fig,
         title_text=f"Battery Digital Twin Prognostic Forecast — {model_name}",
@@ -420,8 +559,7 @@ def create_forecast_chart(
 def create_feature_trends_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figure:
     """Creates a chart of extracted physical degradation features over cycle aging."""
     fig = go.Figure()
-    
-    # 1. Rolling Decay Rate
+
     if "rolling_decay_rate" in df_feat.columns:
         fig.add_trace(go.Scatter(
             x=df_feat["cycle"],
@@ -431,8 +569,7 @@ def create_feature_trends_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figur
             line=dict(color=COLOR_ACCENT_TEAL, width=2),
             hovertemplate="Decay Rate: <b>%{y:.5f} Ah/cyc</b><extra></extra>"
         ))
-        
-    # 2. Thermal Rise Above Ambient
+
     if "temp_rise" in df_feat.columns:
         fig.add_trace(go.Scatter(
             x=df_feat["cycle"],
@@ -443,14 +580,14 @@ def create_feature_trends_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figur
             yaxis="y2",
             hovertemplate="Temp Rise: <b>%{y:.2f} °C</b><extra></extra>"
         ))
-        
+
     apply_industrial_layout(
         fig,
         title_text=f"Extracted Physical Degradation Dynamics — Cell {cell_id}",
         x_title="Cycle Number",
         y_title="Rolling Decay Rate (Ah/cycle)"
     )
-    
+
     fig.update_layout(
         yaxis=dict(
             title=dict(text="Decay Rate (Ah/cycle)", font=dict(family=FONT_FAMILY, size=12, color=COLOR_ACCENT_TEAL)),
@@ -471,11 +608,11 @@ def create_feature_trends_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figur
 def create_feature_scatter_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figure:
     """Creates a feature relationship scatter of Capacity vs Voltage Range colored by Peak Temp."""
     fig = go.Figure()
-    
+
     color_var = df_feat["temp_max"] if "temp_max" in df_feat.columns else df_feat["cycle"]
     x_var = df_feat["voltage_range"] if "voltage_range" in df_feat.columns else df_feat["voltage_mean"]
     x_label = "Discharge Voltage Range (Vmax - Vmin)" if "voltage_range" in df_feat.columns else "Mean Voltage (V)"
-    
+
     fig.add_trace(go.Scatter(
         x=x_var,
         y=df_feat["capacity"],
@@ -489,7 +626,7 @@ def create_feature_scatter_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figu
         ),
         hovertemplate="Voltage Range: %{x:.3f} V<br>Capacity: %{y:.3f} Ah<extra></extra>"
     ))
-    
+
     apply_industrial_layout(
         fig,
         title_text=f"Feature Correlation: Capacity vs {x_label} — Cell {cell_id}",
@@ -502,14 +639,14 @@ def create_feature_scatter_chart(df_feat: pd.DataFrame, cell_id: str) -> go.Figu
 def create_model_comparison_bar_chart(comp_df: pd.DataFrame, cell_id: str) -> go.Figure:
     """Creates a bar chart comparing Test RMSE across PINN, AI, and Physics models."""
     fig = go.Figure()
-    
+
     cell_data = comp_df[comp_df["Cell"] == cell_id]
     if cell_data.empty:
         cell_data = comp_df.groupby("Model", as_index=False)["RMSE"].mean()
         title_suffix = "Benchmark Fleet Average"
     else:
         title_suffix = f"Cell {cell_id}"
-        
+
     colors = []
     for m in cell_data["Model"]:
         m_l = str(m).lower()
@@ -519,7 +656,7 @@ def create_model_comparison_bar_chart(comp_df: pd.DataFrame, cell_id: str) -> go
             colors.append(COLOR_AI_BASELINE)
         else:
             colors.append(COLOR_PHYSICS_BASELINE)
-            
+
     fig.add_trace(go.Bar(
         x=cell_data["Model"],
         y=cell_data["RMSE"],
@@ -529,7 +666,7 @@ def create_model_comparison_bar_chart(comp_df: pd.DataFrame, cell_id: str) -> go
         textfont=dict(family=MONO_FONT, size=11, color=COLOR_INK),
         hovertemplate="Model: <b>%{x}</b><br>Test RMSE: <b>%{y:.4f} Ah</b><extra></extra>"
     ))
-    
+
     apply_industrial_layout(
         fig,
         title_text=f"Controlled Test RMSE Benchmark Comparison — {title_suffix}",

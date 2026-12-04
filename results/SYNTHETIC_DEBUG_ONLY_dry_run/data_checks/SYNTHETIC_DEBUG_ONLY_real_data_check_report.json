@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "provenance": "SYNTHETIC_DEBUG_ONLY",
+  "expected_cells": [
+    "B0005",
+    "B0006",
+    "CS2_35",
+    "CS2_36"
+  ],
+  "found_count": 4,
+  "missing_cells": [],
+  "parse_errors": [],
+  "cells": [
+    {
+      "cell_id": "B0005",
+      "dataset": "NASA",
+      "cycles": 168,
+      "first_valid_capacity_ah": 1.8501,
+      "final_capacity_ah": 1.3344,
+      "final_soh": 0.7188,
+      "files": [
+        {
+          "path": "data\\synthetic_demo\\nasa\\B0005.csv",
+          "size_bytes": 20344,
+          "sha256": "bc1f68a9ba12c05ff3f1f72af00a7b2ae73bdcf7c8b13ccb4bbdf14c55fab2bd"
+        }
+      ],
+      "plot_path": "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\data_checks\\SYNTHETIC_DEBUG_ONLY_B0005_capacity.png",
+      "implausibility_flags": []
+    },
+    {
+      "cell_id": "B0006",
+      "dataset": "NASA",
+      "cycles": 168,
+      "first_valid_capacity_ah": 2.0229,
+      "final_capacity_ah": 1.1681,
+      "final_soh": 0.5739,
+      "files": [
+        {
+          "path": "data\\synthetic_demo\\nasa\\B0006.csv",
+          "size_bytes": 20320,
+          "sha256": "5acc7b5ecabc356d39bf575e0c72fb9957720818a48dc15b050cb4d085f8d277"
+        }
+      ],
+      "plot_path": "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\data_checks\\SYNTHETIC_DEBUG_ONLY_B0006_capacity.png",
+      "implausibility_flags": []
+    },
+    {
+      "cell_id": "CS2_35",
+      "dataset": "CALCE",
+      "cycles": 650,
+      "first_valid_capacity_ah": 1.1162,
+      "final_capacity_ah": 0.4607,
+      "final_soh": 0.4143,
+      "files": [
+        {
+          "path": "data\\synthetic_demo\\calce\\CS2_35.csv",
+          "size_bytes": 75970,
+          "sha256": "ed0deed95b6b40c93a6f84a54734d6fbb1d16e0812bd7900e5de3346a5dda06a"
+        }
+      ],
+      "plot_path": "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\data_checks\\SYNTHETIC_DEBUG_ONLY_CS2_35_capacity.png",
+      "implausibility_flags": []
+    },
+    {
+      "cell_id": "CS2_36",
+      "dataset": "CALCE",
+      "cycles": 650,
+      "first_valid_capacity_ah": 1.0871,
+      "final_capacity_ah": 0.4105,
+      "final_soh": 0.3783,
+      "files": [
+        {
+          "path": "data\\synthetic_demo\\calce\\CS2_36.csv",
+          "size_bytes": 76029,
+          "sha256": "05ea6d816b63ef26c9c49241ba4727e40c88824e7baa32f33fc1b5004714c7ef"
+        }
+      ],
+      "plot_path": "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\data_checks\\SYNTHETIC_DEBUG_ONLY_CS2_36_capacity.png",
+      "implausibility_flags": []
+    }
+  ],
+  "curve_flags": {},
+  "calce_duplicate_report": null
+}

@@ -1,0 +1,16 @@
+{
+  "experiment_id": "MAIN_CS2_36_PINN_s42",
+  "metadata": {
+    "best_val_loss": 0.00036033549258718267
+  },
+  "final_metrics": {
+    "epoch": 20,
+    "train_loss": 0.0027961550001055,
+    "train_data_loss": 0.002266131998039782,
+    "train_phys_loss": 0.00225018575321883,
+    "val_loss": 0.0009627429829682418,
+    "val_data_loss": 0.0009413712568857591,
+    "val_phys_loss": 0.0001066615210826664,
+    "lr": 0.0005
+  }
+}

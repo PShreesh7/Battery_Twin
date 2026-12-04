@@ -1,0 +1,16 @@
+{
+  "experiment_id": "MAIN_B0005_PINN_s43",
+  "metadata": {
+    "best_val_loss": 0.00022260887635638937
+  },
+  "final_metrics": {
+    "epoch": 20,
+    "train_loss": 0.015158651862293482,
+    "train_data_loss": 0.012537289643660188,
+    "train_phys_loss": 0.012461394692460695,
+    "val_loss": 0.009392892010509968,
+    "val_data_loss": 0.007928493898361921,
+    "val_phys_loss": 0.007321489276364446,
+    "lr": 0.001
+  }
+}

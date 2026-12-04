@@ -1,0 +1,15 @@
+{
+  "status": "FAIL",
+  "provenance": "REAL",
+  "expected_cells": [
+    "B0005"
+  ],
+  "found_count": 0,
+  "missing_cells": [
+    "B0005"
+  ],
+  "parse_errors": [],
+  "cells": [],
+  "curve_flags": {},
+  "calce_duplicate_report": null
+}

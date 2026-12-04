@@ -1,0 +1,16 @@
+{
+  "experiment_id": "CONF_B0007",
+  "metadata": {
+    "best_val_loss": 4.84271404275205e-05
+  },
+  "final_metrics": {
+    "epoch": 83,
+    "train_loss": 0.008749956109871468,
+    "train_data_loss": 0.007065513559306662,
+    "train_phys_loss": 0.006897101877257228,
+    "val_loss": 0.002052230527624488,
+    "val_data_loss": 0.001813323120586574,
+    "val_phys_loss": 0.0011941847042180598,
+    "lr": 0.000125
+  }
+}

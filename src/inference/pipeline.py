@@ -6,6 +6,8 @@ import pandas as pd
 import torch
 
 from src.features.extractor import FeatureExtractor
+from src.data.nasa_loader import NASADataLoader, SyntheticNASADataLoader
+from src.data.calce_loader import CALCEDataLoader, SyntheticCALCEDataLoader
 from src.physics.baseline import PhysicsOnlyBaseline
 from src.models.ai_lstm import AIBatteryLSTM
 from src.models.pinn_lstm import PINNBatteryLSTM
@@ -16,26 +18,58 @@ from src.utils.logger import setup_logger
 
 logger = setup_logger("inference_pipeline")
 
+
 class BatteryTwinInferencePipeline:
-    """Production-grade, stateless inference service for Battery Digital Twin."""
-    
-    def __init__(self, artifacts_dir: str = "artifacts", data_dir: str = "data/raw"):
+    """Stateless inference service for the Battery Twin digital-twin-style dashboard and API."""
+
+    def __init__(
+        self,
+        artifacts_dir: str = "artifacts",
+        data_dir: str = "data/raw",
+        synthetic_dir: str = "data/synthetic_demo",
+    ):
         self.artifacts_dir = Path(artifacts_dir)
         self.data_dir = Path(data_dir)
+        self.synthetic_dir = Path(synthetic_dir)
         self.extractor = FeatureExtractor()
         self.plausibility_engine = PhysicalPlausibilityEngine()
         self._cached_models: Dict[str, Any] = {}
         self._cached_scalers: Dict[str, FeatureScaler] = {}
-        
+
     def get_dataset_for_cell(self, cell_id: str) -> str:
         if cell_id.startswith("B0"):
             return "nasa"
         return "calce"
 
+    def load_cell_dataframe(self, cell_id: str) -> pd.DataFrame:
+        """Load real cell telemetry from data/raw if present; otherwise load synthetic demo CSV."""
+        dname = self.get_dataset_for_cell(cell_id)
+        if dname == "nasa":
+            real_loader = NASADataLoader(self.data_dir / "nasa")
+            if real_loader.find_mat_file(cell_id) is not None:
+                return real_loader.load_cell(cell_id)
+            csv_fallback = self.data_dir / "nasa" / f"{cell_id}.csv"
+            if csv_fallback.exists():
+                df = pd.read_csv(csv_fallback)
+                df.attrs["provenance"] = "REAL_CSV"
+                return df
+            return SyntheticNASADataLoader(self.synthetic_dir / "nasa").load_cell(cell_id)
+        else:
+            real_loader = CALCEDataLoader(self.data_dir / "calce")
+            if real_loader.find_excel_files(cell_id):
+                return real_loader.load_cell(cell_id)
+            csv_fallback = self.data_dir / "calce" / f"{cell_id}.csv"
+            if csv_fallback.exists():
+                df = pd.read_csv(csv_fallback)
+                df.attrs["provenance"] = "REAL_CSV"
+                return df
+            return SyntheticCALCEDataLoader(self.synthetic_dir / "calce").load_cell(cell_id)
+
     def get_initial_capacity(self, cell_id: str) -> float:
         nominals = {
             "B0005": 1.8565, "B0006": 2.0353, "B0007": 1.8911, "B0018": 1.8550,
-            "CS2_35": 1.112, "CS2_36": 1.085, "CS2_37": 1.092, "CS2_38": 1.050
+            "CS2_33": 1.100, "CS2_34": 1.100,
+            "CS2_35": 1.112, "CS2_36": 1.085, "CS2_37": 1.092, "CS2_38": 1.050,
         }
         return nominals.get(cell_id, 2.0)
 
@@ -65,7 +99,12 @@ class BatteryTwinInferencePipeline:
             p = self.artifacts_dir / f"ai/{dataset_name}_{cell_id}/best_model.pt"
             if not p.exists():
                 raise FileNotFoundError(f"AI model weights not found at {p}")
-            model = AIBatteryLSTM(input_size=len(FeatureExtractor.DEFAULT_FEATURE_COLS), hidden_size=64, num_layers=2, dropout=0.2)
+            model = AIBatteryLSTM(
+                input_size=len(FeatureExtractor.DEFAULT_FEATURE_COLS),
+                hidden_size=64,
+                num_layers=2,
+                dropout=0.2,
+            )
             model.load_state_dict(torch.load(p, weights_only=True))
             model.eval()
             self._cached_models[key] = model
@@ -88,7 +127,7 @@ class BatteryTwinInferencePipeline:
                 equation_name=cfg["equation_name"],
                 physics_params=cfg["physics_params"],
                 lambda_physics=cfg["lambda_physics"],
-                gamma_monotonicity=cfg["gamma_monotonicity"]
+                gamma_monotonicity=cfg["gamma_monotonicity"],
             )
             model.load_state_dict(torch.load(weights_p, weights_only=True))
             model.eval()
@@ -100,19 +139,18 @@ class BatteryTwinInferencePipeline:
         cell_id: str,
         model_type: str = "pinn",
         feature_sequence: Optional[List[List[float]]] = None,
-        cycle: Optional[int] = None
+        cycle: Optional[int] = None,
     ) -> float:
         dname = self.get_dataset_for_cell(cell_id)
         if model_type == "physics":
             phys = self.load_physics_model(dname, cell_id)
             c = cycle if cycle is not None else 100
             return float(phys.predict(np.array([c]))[0])
-            
+
         scaler = self.load_scaler(dname, cell_id)
-        
+
         if feature_sequence is None:
-            csv_path = self.data_dir / f"{dname}/{cell_id}.csv"
-            df = pd.read_csv(csv_path)
+            df = self.load_cell_dataframe(cell_id)
             df_feat = self.extractor.extract_features(df)
             c = cycle if cycle is not None else 100
             idx = min(len(df_feat) - 1, max(5, int(c)))
@@ -121,12 +159,12 @@ class BatteryTwinInferencePipeline:
         else:
             seq_arr = np.array(feature_sequence)
             seq_tensor = torch.tensor(seq_arr, dtype=torch.float32).unsqueeze(0)
-            
+
         if model_type == "ai":
             model = self.load_ai_model(dname, cell_id)
         else:
             model = self.load_pinn_model(dname, cell_id)
-            
+
         with torch.no_grad():
             pred_scaled = model(seq_tensor).item()
         pred_cap = scaler.inverse_transform_target(np.array([pred_scaled]), "capacity")[0]
@@ -137,7 +175,7 @@ class BatteryTwinInferencePipeline:
         cell_id: str,
         model_type: str = "pinn",
         feature_sequence: Optional[List[List[float]]] = None,
-        cycle: Optional[int] = None
+        cycle: Optional[int] = None,
     ) -> float:
         cap = self.predict_capacity(cell_id, model_type, feature_sequence, cycle)
         q0 = self.get_initial_capacity(cell_id)
@@ -148,44 +186,43 @@ class BatteryTwinInferencePipeline:
         cell_id: str,
         model_type: str = "pinn",
         start_cycle: int = 100,
-        horizon: int = 30
+        horizon: int = 30,
     ) -> Dict[str, Any]:
         dname = self.get_dataset_for_cell(cell_id)
         future_cycles = list(range(start_cycle, start_cycle + horizon))
         q0 = self.get_initial_capacity(cell_id)
-        
+
         if model_type == "physics":
             phys = self.load_physics_model(dname, cell_id)
             caps = phys.predict(future_cycles)
         else:
-            csv_path = self.data_dir / f"{dname}/{cell_id}.csv"
-            df = pd.read_csv(csv_path)
+            df = self.load_cell_dataframe(cell_id)
             df_feat = self.extractor.extract_features(df)
             scaler = self.load_scaler(dname, cell_id)
             feature_cols = FeatureExtractor.DEFAULT_FEATURE_COLS
             seq_length = 5
-            
+
             hist_idx = min(len(df_feat) - 1, max(seq_length, start_cycle))
             curr_seq = scaler.transform(df_feat.iloc[hist_idx - seq_length : hist_idx])[feature_cols].values
-            
+
             model = self.load_pinn_model(dname, cell_id) if model_type == "pinn" else self.load_ai_model(dname, cell_id)
             caps = []
-            for step in range(horizon):
+            for _ in range(horizon):
                 inp_t = torch.tensor(curr_seq, dtype=torch.float32).unsqueeze(0)
                 with torch.no_grad():
                     pred_scaled = model(inp_t).item()
                 pred_cap = scaler.inverse_transform_target(np.array([pred_scaled]), "capacity")[0]
                 caps.append(float(pred_cap))
-                
+
                 next_feat = curr_seq[-1].copy()
                 next_feat[0] += 1.0 / scaler.stds.get("cycle", 1.0)
                 next_feat[5] = pred_scaled
                 curr_seq = np.vstack([curr_seq[1:], next_feat])
-                
+
         caps = np.array(caps)
         sohs = caps / q0
         plaus = self.plausibility_engine.evaluate_plausibility(caps, cell_id)
-        
+
         return {
             "battery_id": cell_id,
             "cell_id": cell_id,
@@ -195,7 +232,7 @@ class BatteryTwinInferencePipeline:
             "cycles": future_cycles,
             "predicted_capacity": [round(float(c), 4) for c in caps],
             "predicted_soh": [round(float(s), 4) for s in sohs],
-            "plausibility": plaus
+            "plausibility": plaus,
         }
 
     def estimate_uncertainty(
@@ -203,20 +240,20 @@ class BatteryTwinInferencePipeline:
         cell_id: str,
         feature_sequence: List[List[float]],
         n_samples: int = 100,
-        confidence: float = 0.90
+        confidence: float = 0.90,
     ) -> Dict[str, Any]:
         dname = self.get_dataset_for_cell(cell_id)
         scaler = self.load_scaler(dname, cell_id)
         model = self.load_pinn_model(dname, cell_id)
-        
+
         inp_t = torch.tensor(feature_sequence, dtype=torch.float32).unsqueeze(0)
         mean_s, std_s, low_s, high_s = predict_mc_dropout(model, inp_t, n_samples=n_samples, confidence_level=confidence)
-        
+
         mean_cap = scaler.inverse_transform_target(mean_s, "capacity")[0]
         low_cap = scaler.inverse_transform_target(low_s, "capacity")[0]
         high_cap = scaler.inverse_transform_target(high_s, "capacity")[0]
         std_cap = float(std_s[0] * scaler.stds.get("capacity", 1.0))
-        
+
         q0 = self.get_initial_capacity(cell_id)
         return {
             "battery_id": cell_id,
@@ -226,5 +263,5 @@ class BatteryTwinInferencePipeline:
             "lower_bound": round(float(low_cap), 4),
             "upper_bound": round(float(high_cap), 4),
             "confidence_level": confidence,
-            "mean_soh": round(float(mean_cap / q0), 4)
+            "mean_soh": round(float(mean_cap / q0), 4),
         }

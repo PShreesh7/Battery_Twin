@@ -1,0 +1,31 @@
+{
+  "provenance": "SYNTHETIC",
+  "seed": 42,
+  "diagnosis": {
+    "bug_a_skipped_when_alpha_zero": true,
+    "bug_b_shuffled_nonconsecutive_pair_fraction": 0.9942,
+    "bug_b_nonconsecutive_pairs": 1718,
+    "bug_b_total_pairs": 1728,
+    "bug_c_zscored_cycle_clamped_fraction": 0.7856,
+    "bug_c_clamped_samples": 1451,
+    "bug_c_total_samples": 1847,
+    "sample_cell_gradient_diagnostics_alpha0.2_beta0.05": {
+      "current_coupled": {
+        "l_data": 0.727319,
+        "l_res": 0.961964,
+        "l_mono": 0.016376,
+        "g_data": 2.576585,
+        "g_phys_w": 0.590695,
+        "g_mono_w": 0.008473
+      },
+      "fixed_decoupled": {
+        "l_data": 0.814983,
+        "l_res": 0.814922,
+        "l_mono": 0.00661,
+        "g_data": 2.69454,
+        "g_phys_w": 0.538933,
+        "g_mono_w": 0.002693
+      }
+    }
+  }
+}

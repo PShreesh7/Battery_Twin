@@ -1,0 +1,16 @@
+{
+  "experiment_id": "LOCO_nasa_B0006_AI",
+  "metadata": {
+    "best_val_loss": 0.00013586462349242842
+  },
+  "final_metrics": {
+    "epoch": 60,
+    "train_loss": 0.006944735689709584,
+    "train_data_loss": 0.006944735689709584,
+    "train_phys_loss": 0.0,
+    "val_loss": 0.0002500575040661109,
+    "val_data_loss": 0.0002500575040661109,
+    "val_phys_loss": 0.0,
+    "lr": 0.00025
+  }
+}

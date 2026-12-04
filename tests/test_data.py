@@ -1,37 +1,66 @@
 import pytest
-import pandas as pd
-import numpy as np
-from src.data.nasa_loader import NASADataLoader
-from src.data.calce_loader import CALCEDataLoader
+from pathlib import Path
+from src.data.nasa_loader import NASADataLoader, SyntheticNASADataLoader
+from src.data.calce_loader import CALCEDataLoader, SyntheticCALCEDataLoader
+from src.data.provenance import check_real_datasets_available, load_verified_dataset_cells
 from src.data.validator import DataQualityValidator
 from src.features.extractor import FeatureExtractor
 from src.data.unified_dataset import prepare_temporal_splits
 
-def test_nasa_loader():
-    loader = NASADataLoader()
+
+def test_synthetic_demo_nasa_loader():
+    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
     df = loader.load_cell("B0005")
     assert not df.empty
-    assert "capacity" in df.columns
-    assert "cycle" in df.columns
+    assert df.attrs.get("provenance") == "SYNTHETIC"
+    assert "capacity" in df.columns and "cycle" in df.columns
     assert len(df) == 168
 
-def test_calce_loader():
-    loader = CALCEDataLoader()
+
+def test_synthetic_demo_calce_loader():
+    loader = SyntheticCALCEDataLoader("data/synthetic_demo/calce")
     df = loader.load_cell("CS2_35")
     assert not df.empty
+    assert df.attrs.get("provenance") == "SYNTHETIC"
     assert "capacity" in df.columns
     assert len(df) == 650
 
+
+def test_real_loaders_and_provenance_guard():
+    all_ready, info = check_real_datasets_available()
+    nasa_loader = NASADataLoader("data/raw/nasa")
+    calce_loader = CALCEDataLoader("data/raw/calce")
+
+    if info["found_nasa"]:
+        df_real_n = nasa_loader.load_cell(info["found_nasa"][0])
+        assert df_real_n.attrs.get("provenance") == "REAL"
+    else:
+        with pytest.raises(FileNotFoundError):
+            nasa_loader.load_cell("B0005")
+
+    if info["found_calce"]:
+        df_real_c = calce_loader.load_cell(info["found_calce"][0])
+        assert df_real_c.attrs.get("provenance") == "REAL"
+    else:
+        with pytest.raises(FileNotFoundError):
+            calce_loader.load_cell("CS2_35")
+
+    if not all_ready:
+        with pytest.raises(RuntimeError, match="DATA PROVENANCE GUARD TRIGGERED"):
+            load_verified_dataset_cells(allow_synthetic_debug=False)
+
+
 def test_data_validator():
-    loader = NASADataLoader()
+    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
     df = loader.load_cell("B0005")
     validator = DataQualityValidator()
-    res = validator.validate_dataframe(df, "Test_NASA")
+    res = validator.validate_dataframe(df, "Test_Synthetic_NASA")
     assert res["status"] in ["PASS", "WARNING"]
     assert res["total_records"] == 168
 
+
 def test_feature_extractor():
-    loader = NASADataLoader()
+    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
     df = loader.load_cell("B0005")
     extractor = FeatureExtractor()
     feat_df = extractor.extract_features(df)
@@ -39,8 +68,9 @@ def test_feature_extractor():
     assert "temp_rise" in feat_df.columns
     assert len(feat_df) == len(df)
 
+
 def test_temporal_splits_no_leakage():
-    loader = NASADataLoader()
+    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
     df = loader.load_cell("B0005")
     extractor = FeatureExtractor()
     feat_df = extractor.extract_features(df)

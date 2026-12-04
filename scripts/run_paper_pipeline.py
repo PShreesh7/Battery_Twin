@@ -266,28 +266,37 @@ def _generate_paper_figures(
     })
 
     # --- Fig. 2: Per-Cell RMSE across all evaluated cells (mean +/- std across seeds) ---
+    cell_summary["_ds_rank"] = cell_summary["Dataset"].map({"NASA": 0, "CALCE": 1}).fillna(2)
+    cell_summary = cell_summary.sort_values(["_ds_rank", "Cell", "Model"]).drop(columns=["_ds_rank"])
     cells_ord = list(dict.fromkeys(cell_summary["Cell"].tolist()))
     fig2, ax2 = plt.subplots(figsize=(max(10.0, 0.95 * len(cells_ord)), 4.8), dpi=300)
     xc = np.arange(len(cells_ord))
     wc = 0.26
+    max_y2 = 0.0
     for i, mname in enumerate(model_order):
         sub = cell_summary[cell_summary["Model"] == mname].set_index("Cell").reindex(cells_ord)
+        vals2 = sub["RMSE_mean"].fillna(0.0).values
+        errs2 = sub["RMSE_std"].fillna(0.0).values
+        if len(vals2):
+            max_y2 = max(max_y2, float(np.max(vals2 + errs2)))
         ax2.bar(
             xc + (i - 1) * wc,
-            sub["RMSE_mean"].fillna(0.0).values,
+            vals2,
             wc,
-            yerr=sub["RMSE_std"].fillna(0.0).values,
+            yerr=errs2,
             capsize=2.5,
             label=mname,
             color=colors[mname],
             alpha=0.92,
         )
+    if max_y2 > 0:
+        ax2.set_ylim(0, max_y2 * 1.18)
     ax2.set_xticks(xc)
     ax2.set_xticklabels(cells_ord, rotation=20, ha="right", fontsize=9.5)
     ax2.set_ylabel("Test Capacity RMSE (Ah)", fontsize=10)
     ax2.set_title(f"Per-Cell Test RMSE (Mean +/- SD Across Seeds){tag}", fontsize=11)
     ax2.grid(axis="y", linestyle=":", alpha=0.6)
-    ax2.legend(fontsize=8.5)
+    ax2.legend(fontsize=8.5, loc="upper left")
     fig2.tight_layout()
     pdf2, png2 = _save_fig(fig2, fig_dir, "fig2_per_cell_rmse", prefix)
     mapping.append({
@@ -310,14 +319,18 @@ def _generate_paper_figures(
     sub_c = abl_avg[abl_avg["Formulation"] == "CURRENT"].set_index(["alpha", "beta"]).reindex(CONFIGS_4)
     sub_f = abl_avg[abl_avg["Formulation"] == "FIXED"].set_index(["alpha", "beta"]).reindex(CONFIGS_4)
     xa = np.arange(len(CONFIGS_4))
-    ax3a.bar(xa - 0.18, sub_c["PPV_mean"].fillna(0.0).values, 0.36, label="Current (Coupled/Shuffled)", color="#D97706")
-    ax3a.bar(xa + 0.18, sub_f["PPV_mean"].fillna(0.0).values, 0.36, label=f"Fixed ({mono_mode})", color="#087F8C")
+    vc = sub_c["PPV_mean"].fillna(0.0).values
+    vf = sub_f["PPV_mean"].fillna(0.0).values
+    ax3a.bar(xa - 0.18, vc, 0.36, label="Current (Coupled/Shuffled)", color="#D97706")
+    ax3a.bar(xa + 0.18, vf, 0.36, label=f"Fixed ({mono_mode})", color="#087F8C")
+    max_3a = float(max(np.max(vc), np.max(vf), 1.0))
+    ax3a.set_ylim(0, max_3a * 1.24)
     ax3a.set_xticks(xa)
     ax3a.set_xticklabels([f"({a},{b})" for a, b in CONFIGS_4], fontsize=9)
     ax3a.set_ylabel(f"Mean Eq. 6 PPV (%, eps={eps})", fontsize=9.5)
     ax3a.set_title(f"(a) Ablation Eq. 6 PPV: Current vs Fixed{tag}", fontsize=10)
     ax3a.grid(axis="y", linestyle=":", alpha=0.6)
-    ax3a.legend(fontsize=8)
+    ax3a.legend(fontsize=8, loc="upper right")
 
     # Right panel: Conformal Empirical PICP Coverage at alpha=0.10 & alpha=0.05
     schemes = [s for s in ["PerCell_Val15", "CrossCell_LOCO"] if s in conf_summary["Calibration_Scheme"].unique()]
@@ -326,17 +339,21 @@ def _generate_paper_figures(
         w_s = 0.32
         c90 = conf_summary[conf_summary["Alpha"] == 0.10].set_index("Calibration_Scheme").reindex(schemes)
         c95 = conf_summary[conf_summary["Alpha"] == 0.05].set_index("Calibration_Scheme").reindex(schemes)
-        ax3b.bar(xs - w_s / 2, c90["PICP_mean"].fillna(0.0).values, w_s, yerr=c90["PICP_std"].fillna(0.0).values, capsize=3, label="90% Target (alpha=0.10)", color="#087F8C")
-        ax3b.bar(xs + w_s / 2, c95["PICP_mean"].fillna(0.0).values, w_s, yerr=c95["PICP_std"].fillna(0.0).values, capsize=3, label="95% Target (alpha=0.05)", color="#1E3A8A")
+        v90, e90 = c90["PICP_mean"].fillna(0.0).values, c90["PICP_std"].fillna(0.0).values
+        v95, e95 = c95["PICP_mean"].fillna(0.0).values, c95["PICP_std"].fillna(0.0).values
+        e90_clip = [np.minimum(e90, v90), np.minimum(e90, 100.0 - v90)]
+        e95_clip = [np.minimum(e95, v95), np.minimum(e95, 100.0 - v95)]
+        ax3b.bar(xs - w_s / 2, v90, w_s, yerr=e90_clip, capsize=3, label="90% Target (alpha=0.10)", color="#087F8C")
+        ax3b.bar(xs + w_s / 2, v95, w_s, yerr=e95_clip, capsize=3, label="95% Target (alpha=0.05)", color="#1E3A8A")
         ax3b.axhline(90.0, color="#087F8C", linestyle="--", linewidth=1.2, alpha=0.8)
         ax3b.axhline(95.0, color="#1E3A8A", linestyle="--", linewidth=1.2, alpha=0.8)
         ax3b.set_xticks(xs)
         ax3b.set_xticklabels(schemes, fontsize=9)
-    ax3b.set_ylim(0, 108)
+    ax3b.set_ylim(0, 118)
     ax3b.set_ylabel("Empirical PICP Coverage (%)", fontsize=9.5)
     ax3b.set_title(f"(b) Split Conformal Coverage{tag}", fontsize=10)
     ax3b.grid(axis="y", linestyle=":", alpha=0.6)
-    ax3b.legend(fontsize=8)
+    ax3b.legend(fontsize=8, loc="upper right")
 
     fig3.tight_layout()
     pdf3, png3 = _save_fig(fig3, fig_dir, "fig3_ablation_and_conformal", prefix)

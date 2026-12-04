@@ -1,0 +1,16 @@
+{
+  "experiment_id": "CONF_CS2_36_s43",
+  "metadata": {
+    "best_val_loss": 0.007339246930011238
+  },
+  "final_metrics": {
+    "epoch": 2,
+    "train_loss": 0.013097103699110449,
+    "train_data_loss": 0.010760065601207316,
+    "train_phys_loss": 0.01074639015365392,
+    "val_loss": 0.007339246930011238,
+    "val_data_loss": 0.006604158807022031,
+    "val_phys_loss": 0.0036731718015895845,
+    "lr": 0.001
+  }
+}

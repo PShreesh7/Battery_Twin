@@ -1,0 +1,66 @@
+{
+  "run_name": "loco_experiment",
+  "dataset_provenance": "SYNTHETIC",
+  "paper_eligible": false,
+  "soh_definition": "capacity / first_valid_discharge_capacity",
+  "seed": 42,
+  "timestamp_utc": "2026-12-04T12:01:50.498384+00:00",
+  "git_commit": "c384c47386c8a771b4988199a238297ee4b351d1",
+  "package_versions": {
+    "python": "3.10.11",
+    "torch": "2.14.0+cpu",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "matplotlib": "3.10.9",
+    "openpyxl": "3.1.5",
+    "streamlit": "1.63.0",
+    "fastapi": "0.141.1"
+  },
+  "notes": "LOCO cross-validation on 4 cells (mono_mode=consecutive_pred, eps=0.001); missing CALCE: ['CS2_33', 'CS2_34', 'CS2_37', 'CS2_38'].",
+  "input_files": [
+    {
+      "cell_id": "B0005",
+      "dataset": "nasa_synthetic_demo",
+      "path": "data\\synthetic_demo\\nasa\\B0005.csv",
+      "size_bytes": 20344,
+      "sha256": "bc1f68a9ba12c05ff3f1f72af00a7b2ae73bdcf7c8b13ccb4bbdf14c55fab2bd",
+      "num_cycles": 168,
+      "first_valid_discharge_capacity": 1.8501
+    },
+    {
+      "cell_id": "B0006",
+      "dataset": "nasa_synthetic_demo",
+      "path": "data\\synthetic_demo\\nasa\\B0006.csv",
+      "size_bytes": 20320,
+      "sha256": "5acc7b5ecabc356d39bf575e0c72fb9957720818a48dc15b050cb4d085f8d277",
+      "num_cycles": 168,
+      "first_valid_discharge_capacity": 2.0229
+    },
+    {
+      "cell_id": "CS2_35",
+      "dataset": "calce_synthetic_demo",
+      "path": "data\\synthetic_demo\\calce\\CS2_35.csv",
+      "size_bytes": 75970,
+      "sha256": "ed0deed95b6b40c93a6f84a54734d6fbb1d16e0812bd7900e5de3346a5dda06a",
+      "num_cycles": 650,
+      "first_valid_discharge_capacity": 1.1162
+    },
+    {
+      "cell_id": "CS2_36",
+      "dataset": "calce_synthetic_demo",
+      "path": "data\\synthetic_demo\\calce\\CS2_36.csv",
+      "size_bytes": 76029,
+      "sha256": "05ea6d816b63ef26c9c49241ba4727e40c88824e7baa32f33fc1b5004714c7ef",
+      "num_cycles": 650,
+      "first_valid_discharge_capacity": 1.0871
+    }
+  ],
+  "generated_outputs": [
+    "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\metrics\\loco_seed_42\\SYNTHETIC_DEBUG_ONLY_loco_results.csv",
+    "results\\SYNTHETIC_DEBUG_ONLY_dry_run\\metrics\\loco_seed_42\\SYNTHETIC_DEBUG_ONLY_loco_statistical_tests.json"
+  ],
+  "mono_mode": "consecutive_pred",
+  "eps": 0.001
+}

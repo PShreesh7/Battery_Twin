@@ -197,4 +197,6 @@ def render_battery_digital_twin_card(
         </div>
     </div>
     """
-    return html
+    # Strip leading indentation and blank lines so CommonMark (st.markdown) does not
+    # treat nested HTML after blank lines as an indented <pre><code> block.
+    return "\n".join(line.strip() for line in html.splitlines() if line.strip())

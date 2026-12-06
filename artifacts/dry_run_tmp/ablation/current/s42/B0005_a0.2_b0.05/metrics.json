@@ -1,16 +1,16 @@
 {
   "experiment_id": "ABL_current_B0005_a0.2_b0.05_s42",
   "metadata": {
-    "best_val_loss": 0.025335262529551983
+    "best_val_loss": 1.7609248757362366
   },
   "final_metrics": {
-    "epoch": 20,
-    "train_loss": 0.028049746217827003,
-    "train_data_loss": 0.014328363739574948,
-    "train_phys_loss": 0.06860690998534362,
-    "val_loss": 0.03345726057887077,
-    "val_data_loss": 0.022385338321328163,
-    "val_phys_loss": 0.0553596131503582,
+    "epoch": 2,
+    "train_loss": 2.468152125676473,
+    "train_data_loss": 1.962246338526408,
+    "train_phys_loss": 2.5295286178588867,
+    "val_loss": 1.7609248757362366,
+    "val_data_loss": 1.2974144220352173,
+    "val_phys_loss": 2.317552328109741,
     "lr": 0.001
   }
 }

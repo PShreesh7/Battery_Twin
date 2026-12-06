@@ -4,7 +4,7 @@ device: auto  # auto, cuda, or cpu
 log_level: INFO
 
 data:
-  raw_dir: data/raw
+  raw_dir: data/real_dataset
   interim_dir: data/interim
   processed_dir: data/processed
   sequence_length: 5

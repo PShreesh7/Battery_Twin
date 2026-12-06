@@ -1,0 +1,42 @@
+{
+  "provenance": "REAL",
+  "seed": 43,
+  "mono_mode": "consecutive_pred",
+  "eps": 0.001,
+  "n_cells": 10,
+  "cells_included": [
+    "B0005",
+    "B0006",
+    "B0007",
+    "B0018",
+    "CS2_33",
+    "CS2_34",
+    "CS2_35",
+    "CS2_36",
+    "CS2_37",
+    "CS2_38"
+  ],
+  "missing_calce_cells": [],
+  "loco_csv": "results\\paper_facing\\metrics\\loco_seed_43\\loco_results.csv",
+  "power_limitation_note": "Sample size n=10 (missing []) limits statistical power for non-parametric Wilcoxon and paired t-tests.",
+  "tests": [
+    {
+      "comparison": "Hybrid PINN vs Physics-Only",
+      "n_cells": 10,
+      "mean_diff_rmse": -0.03463,
+      "paired_t_stat": -2.5506,
+      "paired_t_p": 0.031165,
+      "wilcoxon_stat": 5.0,
+      "wilcoxon_p": 0.019531
+    },
+    {
+      "comparison": "Hybrid PINN vs AI-Only (LSTM)",
+      "n_cells": 10,
+      "mean_diff_rmse": -0.00501,
+      "paired_t_stat": -0.8732,
+      "paired_t_p": 0.405261,
+      "wilcoxon_stat": 26.0,
+      "wilcoxon_p": 0.921875
+    }
+  ]
+}

@@ -1,16 +1,16 @@
 {
   "experiment_id": "EXP_LOWDATA_PINN_20",
   "metadata": {
-    "best_val_loss": 0.00869844357172648
+    "best_val_loss": 0.014263451099395752
   },
   "final_metrics": {
-    "epoch": 46,
-    "train_loss": 0.048005374148488045,
-    "train_data_loss": 0.044701021164655685,
-    "train_phys_loss": 0.06608706153929234,
-    "val_loss": 0.27216582000255585,
-    "val_data_loss": 0.2699619730313619,
-    "val_phys_loss": 0.04407699033617973,
+    "epoch": 53,
+    "train_loss": 0.03642804455012083,
+    "train_data_loss": 0.033967248164117336,
+    "train_phys_loss": 0.04921593517065048,
+    "val_loss": 0.08312349021434784,
+    "val_data_loss": 0.06317923342188199,
+    "val_phys_loss": 0.3988851209481557,
     "lr": 0.00025
   }
 }

@@ -2,9 +2,23 @@
   "run_name": "conformal_prediction",
   "dataset_provenance": "SYNTHETIC",
   "paper_eligible": false,
+  "soh_definition": "capacity / first_valid_discharge_capacity",
   "seed": 42,
-  "timestamp_utc": "2026-12-02T11:44:37.800188+00:00",
-  "notes": "Split conformal coverage + chronological residual drift diagnostics.",
+  "timestamp_utc": "2026-12-06T11:43:48.222093+00:00",
+  "git_commit": "unknown",
+  "package_versions": {
+    "python": "3.10.21",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "matplotlib": "3.10.9",
+    "openpyxl": "3.1.5",
+    "streamlit": "1.65.0",
+    "fastapi": "0.162.5"
+  },
+  "notes": "Split conformal coverage + chronological residual drift diagnostics (mono_mode=consecutive_pred, eps=0.001).",
   "input_files": [
     {
       "cell_id": "B0005",
@@ -12,7 +26,8 @@
       "path": "data\\synthetic_demo\\nasa\\B0005.csv",
       "size_bytes": 20344,
       "sha256": "bc1f68a9ba12c05ff3f1f72af00a7b2ae73bdcf7c8b13ccb4bbdf14c55fab2bd",
-      "num_cycles": 168
+      "num_cycles": 168,
+      "first_valid_discharge_capacity": 1.8501
     },
     {
       "cell_id": "B0006",
@@ -20,7 +35,8 @@
       "path": "data\\synthetic_demo\\nasa\\B0006.csv",
       "size_bytes": 20320,
       "sha256": "5acc7b5ecabc356d39bf575e0c72fb9957720818a48dc15b050cb4d085f8d277",
-      "num_cycles": 168
+      "num_cycles": 168,
+      "first_valid_discharge_capacity": 2.0229
     },
     {
       "cell_id": "B0007",
@@ -28,7 +44,8 @@
       "path": "data\\synthetic_demo\\nasa\\B0007.csv",
       "size_bytes": 20353,
       "sha256": "85f5e8ff3907ca720f46ef70faee4ce4868fa69a4ffe525b1ee19e9e580b2b7f",
-      "num_cycles": 168
+      "num_cycles": 168,
+      "first_valid_discharge_capacity": 1.8817
     },
     {
       "cell_id": "B0018",
@@ -36,7 +53,8 @@
       "path": "data\\synthetic_demo\\nasa\\B0018.csv",
       "size_bytes": 15994,
       "sha256": "586c164866971e3f80f8a54543439253e1cad6f76522ccbb6a33988ef146b55d",
-      "num_cycles": 132
+      "num_cycles": 132,
+      "first_valid_discharge_capacity": 1.8458
     },
     {
       "cell_id": "CS2_35",
@@ -44,7 +62,8 @@
       "path": "data\\synthetic_demo\\calce\\CS2_35.csv",
       "size_bytes": 75970,
       "sha256": "ed0deed95b6b40c93a6f84a54734d6fbb1d16e0812bd7900e5de3346a5dda06a",
-      "num_cycles": 650
+      "num_cycles": 650,
+      "first_valid_discharge_capacity": 1.1162
     },
     {
       "cell_id": "CS2_36",
@@ -52,7 +71,8 @@
       "path": "data\\synthetic_demo\\calce\\CS2_36.csv",
       "size_bytes": 76029,
       "sha256": "05ea6d816b63ef26c9c49241ba4727e40c88824e7baa32f33fc1b5004714c7ef",
-      "num_cycles": 650
+      "num_cycles": 650,
+      "first_valid_discharge_capacity": 1.0871
     },
     {
       "cell_id": "CS2_37",
@@ -60,7 +80,8 @@
       "path": "data\\synthetic_demo\\calce\\CS2_37.csv",
       "size_bytes": 75989,
       "sha256": "fe829a2d8136ce308344ec66af7d9f136efc21f7abd82cc358f26d7575149df9",
-      "num_cycles": 650
+      "num_cycles": 650,
+      "first_valid_discharge_capacity": 1.0884
     },
     {
       "cell_id": "CS2_38",
@@ -68,12 +89,15 @@
       "path": "data\\synthetic_demo\\calce\\CS2_38.csv",
       "size_bytes": 64328,
       "sha256": "b0da4a80808d78e623d61d041c4870defdb2f9cbed66e8e1680aae4c03a10984",
-      "num_cycles": 550
+      "num_cycles": 550,
+      "first_valid_discharge_capacity": 1.0481
     }
   ],
   "generated_outputs": [
     "results\\metrics\\SYNTHETIC_DEBUG_ONLY_conformal_coverage.csv",
     "results\\metrics\\SYNTHETIC_DEBUG_ONLY_conformal_drift_diagnostics.csv",
     "results\\figures\\uncertainty\\SYNTHETIC_DEBUG_ONLY_conformal_coverage.png"
-  ]
+  ],
+  "mono_mode": "consecutive_pred",
+  "eps": 0.001
 }

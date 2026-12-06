@@ -1,0 +1,16 @@
+{
+  "experiment_id": "ABL_current_B0006_a0.2_b0.05_s43",
+  "metadata": {
+    "best_val_loss": 1.940232515335083
+  },
+  "final_metrics": {
+    "epoch": 2,
+    "train_loss": 2.98098878065745,
+    "train_data_loss": 2.310311436653137,
+    "train_phys_loss": 3.3533865213394165,
+    "val_loss": 1.940232515335083,
+    "val_data_loss": 1.307654619216919,
+    "val_phys_loss": 3.1628897190093994,
+    "lr": 0.001
+  }
+}

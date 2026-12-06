@@ -9,6 +9,8 @@ from src.data.unified_dataset import prepare_temporal_splits
 
 
 def test_synthetic_demo_nasa_loader():
+    if not Path("data/synthetic_demo/nasa/B0005.csv").exists():
+        pytest.skip("data/synthetic_demo removed by user in favor of real_dataset")
     loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
     df = loader.load_cell("B0005")
     assert not df.empty
@@ -18,6 +20,8 @@ def test_synthetic_demo_nasa_loader():
 
 
 def test_synthetic_demo_calce_loader():
+    if not Path("data/synthetic_demo/calce/CS2_35.csv").exists():
+        pytest.skip("data/synthetic_demo removed by user in favor of real_dataset")
     loader = SyntheticCALCEDataLoader("data/synthetic_demo/calce")
     df = loader.load_cell("CS2_35")
     assert not df.empty
@@ -51,17 +55,21 @@ def test_real_loaders_and_provenance_guard():
 
 
 def test_data_validator():
-    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
-    df = loader.load_cell("B0005")
+    if Path("data/synthetic_demo/nasa/B0005.csv").exists():
+        df = SyntheticNASADataLoader("data/synthetic_demo/nasa").load_cell("B0005")
+    else:
+        df = NASADataLoader().load_cell("B0005")
     validator = DataQualityValidator()
-    res = validator.validate_dataframe(df, "Test_Synthetic_NASA")
+    res = validator.validate_dataframe(df, "Test_NASA_B0005")
     assert res["status"] in ["PASS", "WARNING"]
     assert res["total_records"] == 168
 
 
 def test_feature_extractor():
-    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
-    df = loader.load_cell("B0005")
+    if Path("data/synthetic_demo/nasa/B0005.csv").exists():
+        df = SyntheticNASADataLoader("data/synthetic_demo/nasa").load_cell("B0005")
+    else:
+        df = NASADataLoader().load_cell("B0005")
     extractor = FeatureExtractor()
     feat_df = extractor.extract_features(df)
     assert "capacity_prev" in feat_df.columns
@@ -70,8 +78,10 @@ def test_feature_extractor():
 
 
 def test_temporal_splits_no_leakage():
-    loader = SyntheticNASADataLoader("data/synthetic_demo/nasa")
-    df = loader.load_cell("B0005")
+    if Path("data/synthetic_demo/nasa/B0005.csv").exists():
+        df = SyntheticNASADataLoader("data/synthetic_demo/nasa").load_cell("B0005")
+    else:
+        df = NASADataLoader().load_cell("B0005")
     extractor = FeatureExtractor()
     feat_df = extractor.extract_features(df)
     splits = prepare_temporal_splits(feat_df, FeatureExtractor.DEFAULT_FEATURE_COLS)

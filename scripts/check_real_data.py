@@ -92,11 +92,11 @@ def run_check_real_data(
                 df = nasa_loader.load_cell(cid) if dname == "nasa" else calce_loader.load_cell(cid)
             else:
                 if dname == "nasa":
-                    mat_p = nasa_loader.find_mat_file(cid)
-                    if mat_p is None:
+                    src_files = nasa_loader.find_source_files(cid)
+                    if not src_files:
                         missing_cells.append(cid)
                         continue
-                    files_for_cell = [mat_p]
+                    files_for_cell = src_files
                     df = nasa_loader.load_cell(cid)
                 else:
                     xl_files = calce_loader.find_excel_files(cid)

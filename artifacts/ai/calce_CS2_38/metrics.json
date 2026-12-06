@@ -1,15 +1,15 @@
 {
   "experiment_id": "EXP_CALCE_CS2_38_AI",
   "metadata": {
-    "best_val_loss": 3.799802725552581e-05
+    "best_val_loss": 0.0008060744687099942
   },
   "final_metrics": {
-    "epoch": 84,
-    "train_loss": 0.0006185105968532818,
-    "train_data_loss": 0.0006185105968532818,
+    "epoch": 91,
+    "train_loss": 0.0003806579007664923,
+    "train_data_loss": 0.0003806579007664923,
     "train_phys_loss": 0.0,
-    "val_loss": 0.00019421959441388026,
-    "val_data_loss": 0.00019421959441388026,
+    "val_loss": 0.001260897278552875,
+    "val_data_loss": 0.001260897278552875,
     "val_phys_loss": 0.0,
     "lr": 0.00025
   }

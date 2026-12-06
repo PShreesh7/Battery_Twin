@@ -1,0 +1,5 @@
+Calibration_Scheme,Alpha,Nominal_Coverage (%),PICP_mean,PICP_std,MPIW_mean,MPIW_std,q_hat_mean
+CrossCell_LOCO,0.05,95.0,39.22,32.64,0.0807,0.008,0.0403
+CrossCell_LOCO,0.1,90.0,31.0,30.7,0.0623,0.0043,0.0311
+PerCell_Val15,0.05,95.0,41.76,33.08,0.0873,0.043,0.0436
+PerCell_Val15,0.1,90.0,33.02,30.73,0.0665,0.0198,0.0332

@@ -1,15 +1,15 @@
 {
   "experiment_id": "EXP_LOWDATA_AI_80",
   "metadata": {
-    "best_val_loss": 0.00040274714410770684
+    "best_val_loss": 0.011702120769768953
   },
   "final_metrics": {
-    "epoch": 47,
-    "train_loss": 0.011292240233160555,
-    "train_data_loss": 0.011292240233160555,
+    "epoch": 29,
+    "train_loss": 0.027217396628111602,
+    "train_data_loss": 0.027217396628111602,
     "train_phys_loss": 0.0,
-    "val_loss": 0.0027678062518437705,
-    "val_data_loss": 0.0027678062518437705,
+    "val_loss": 0.1317164401213328,
+    "val_data_loss": 0.1317164401213328,
     "val_phys_loss": 0.0,
     "lr": 0.00025
   }

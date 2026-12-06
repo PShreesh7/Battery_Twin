@@ -1,9 +1,9 @@
 {
-  "equation_name": "power_law",
+  "equation_name": "exponential",
   "physics_params": {
-    "q0": 2.0370493360230686,
-    "alpha": 0.01384026926967763,
-    "beta": 0.8089885625215582
+    "q0": 2.0549124421757647,
+    "alpha": 0.003753419505533824,
+    "beta": 3.9192740631185906e-14
   },
   "lambda_physics": 0.05,
   "gamma_monotonicity": 0.5,

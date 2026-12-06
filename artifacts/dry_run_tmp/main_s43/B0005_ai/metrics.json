@@ -1,15 +1,15 @@
 {
   "experiment_id": "MAIN_B0005_AI_s43",
   "metadata": {
-    "best_val_loss": 0.00018551306857261807
+    "best_val_loss": 1.6276859045028687
   },
   "final_metrics": {
-    "epoch": 20,
-    "train_loss": 0.01223034760914743,
-    "train_data_loss": 0.01223034760914743,
+    "epoch": 2,
+    "train_loss": 2.204502900441488,
+    "train_data_loss": 2.204502900441488,
     "train_phys_loss": 0.0,
-    "val_loss": 0.00880936998873949,
-    "val_data_loss": 0.00880936998873949,
+    "val_loss": 1.6276859045028687,
+    "val_data_loss": 1.6276859045028687,
     "val_phys_loss": 0.0,
     "lr": 0.001
   }

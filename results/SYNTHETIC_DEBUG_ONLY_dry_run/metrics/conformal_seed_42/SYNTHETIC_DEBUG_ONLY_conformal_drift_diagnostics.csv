@@ -1,0 +1,5 @@
+n_cal,n_test,cal_abs_mean,cal_abs_std,cal_abs_q90,test_abs_mean,test_abs_std,test_abs_q90,mean_shift_ratio,ks_statistic,ks_p_value,mannwhitney_p_value,significant_shift_p05,Dataset,Cell,Seed,Provenance
+21,39,1.1978,0.01691,1.21849,1.1126,0.02951,1.15307,0.929,1.0,0.0,0.0,True,NASA,B0005,42,SYNTHETIC
+21,39,1.12245,0.02923,1.15683,0.97837,0.047,1.04576,0.872,1.0,0.0,0.0,True,NASA,B0006,42,SYNTHETIC
+93,159,0.06334,0.04995,0.1359,0.3588,0.11187,0.5161,5.665,1.0,0.0,0.0,True,CALCE,CS2_35,42,SYNTHETIC
+93,159,0.05492,0.04317,0.1215,0.34291,0.11222,0.49735,6.244,1.0,0.0,0.0,True,CALCE,CS2_36,42,SYNTHETIC

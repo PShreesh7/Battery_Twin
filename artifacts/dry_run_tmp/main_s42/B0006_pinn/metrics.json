@@ -1,16 +1,16 @@
 {
   "experiment_id": "MAIN_B0006_PINN_s42",
   "metadata": {
-    "best_val_loss": 0.0008546356111764908
+    "best_val_loss": 1.479748249053955
   },
   "final_metrics": {
-    "epoch": 20,
-    "train_loss": 0.016374823171645403,
-    "train_data_loss": 0.013541270590697726,
-    "train_phys_loss": 0.013439662444094816,
-    "val_loss": 0.005220545106567442,
-    "val_data_loss": 0.004521931754425168,
-    "val_phys_loss": 0.0034930246183648705,
+    "epoch": 2,
+    "train_loss": 2.5771961410840354,
+    "train_data_loss": 2.1477102438608804,
+    "train_phys_loss": 2.147426664829254,
+    "val_loss": 1.479748249053955,
+    "val_data_loss": 1.2304208874702454,
+    "val_phys_loss": 1.2466365694999695,
     "lr": 0.001
   }
 }

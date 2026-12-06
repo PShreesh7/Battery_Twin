@@ -1,9 +1,9 @@
 {
-  "equation_name": "power_law",
+  "equation_name": "logistic",
   "physics_params": {
-    "q0": 1.0842261553532901,
-    "alpha": 0.0011577454743433187,
-    "beta": 0.9082588689171417
+    "q0": 1.0935613527107797,
+    "alpha": 0.021144294966984143,
+    "beta": 0.004608303927703402
   },
   "lambda_physics": 0.05,
   "gamma_monotonicity": 0.5,

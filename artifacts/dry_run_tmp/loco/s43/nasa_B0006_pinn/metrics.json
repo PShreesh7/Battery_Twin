@@ -1,0 +1,16 @@
+{
+  "experiment_id": "LOCO_nasa_B0006_PINN_s43",
+  "metadata": {
+    "best_val_loss": 1.6456128358840942
+  },
+  "final_metrics": {
+    "epoch": 2,
+    "train_loss": 2.417795944213867,
+    "train_data_loss": 2.025004768371582,
+    "train_phys_loss": 1.9639540672302247,
+    "val_loss": 1.6456128358840942,
+    "val_data_loss": 1.3987094163894653,
+    "val_phys_loss": 1.234516978263855,
+    "lr": 0.001
+  }
+}

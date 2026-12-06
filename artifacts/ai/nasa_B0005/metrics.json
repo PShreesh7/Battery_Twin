@@ -1,16 +1,16 @@
 {
   "experiment_id": "EXP_NASA_B0005_AI",
   "metadata": {
-    "best_val_loss": 8.990324204205535e-05
+    "best_val_loss": 0.00040473713306710124
   },
   "final_metrics": {
-    "epoch": 97,
-    "train_loss": 0.009107139504825076,
-    "train_data_loss": 0.009107139504825076,
+    "epoch": 90,
+    "train_loss": 0.0123349796825399,
+    "train_data_loss": 0.0123349796825399,
     "train_phys_loss": 0.0,
-    "val_loss": 0.00037197516940068454,
-    "val_data_loss": 0.00037197516940068454,
+    "val_loss": 0.0052444529719650745,
+    "val_data_loss": 0.0052444529719650745,
     "val_phys_loss": 0.0,
-    "lr": 6.25e-05
+    "lr": 0.000125
   }
 }

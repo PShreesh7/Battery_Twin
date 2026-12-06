@@ -1,0 +1,27 @@
+% 4-Configuration Ablation Summary (Eq. 6 PPV_eps with eps=0.001, mono_mode=consecutive_pred)
+\begin{table}[htbp]
+\centering
+\caption{Ablation of Physics Residual ($\alpha$) and Monotonicity ($\beta$) Weights ($\varepsilon=0.001$, mode=consecutive_pred, Verified Real Data)}
+\begin{tabular}{llccccccc}
+\hline
+Form. & Dataset & $(\alpha, \beta)$ & RMSE & MAE & $\mathrm{PPV}_{\varepsilon}$ (\%) & $\mathrm{PPV}_{0}$ (\%) & Cov90 (\%) & Plaus. \\
+\hline
+CURRENT & CALCE & (0.0, 0.0) & 0.1123$\pm$0.0353 & 0.0878$\pm$0.0316 & 24.08 & 33.48 & 26.4 & 74.1 \\
+CURRENT & CALCE & (0.0, 0.05) & 0.1123$\pm$0.0353 & 0.0878$\pm$0.0316 & 24.08 & 33.48 & 26.4 & 74.1 \\
+CURRENT & CALCE & (0.2, 0.0) & 0.1624$\pm$0.0203 & 0.1440$\pm$0.0216 & 26.31 & 34.64 & 11.2 & 74.6 \\
+CURRENT & CALCE & (0.2, 0.05) & 0.1856$\pm$0.0314 & 0.1672$\pm$0.0331 & 23.59 & 35.35 & 8.7 & 80.3 \\
+CURRENT & NASA & (0.0, 0.0) & 0.0596$\pm$0.0722 & 0.0530$\pm$0.0659 & 23.55 & 42.58 & 49.1 & 80.9 \\
+CURRENT & NASA & (0.0, 0.05) & 0.0596$\pm$0.0722 & 0.0530$\pm$0.0659 & 23.55 & 42.58 & 49.1 & 80.9 \\
+CURRENT & NASA & (0.2, 0.0) & 0.1311$\pm$0.0732 & 0.1281$\pm$0.0710 & 17.58 & 41.47 & 31.0 & 86.2 \\
+CURRENT & NASA & (0.2, 0.05) & 0.1402$\pm$0.0756 & 0.1372$\pm$0.0735 & 15.85 & 43.44 & 26.5 & 91.4 \\
+FIXED & CALCE & (0.0, 0.0) & 0.1095$\pm$0.0635 & 0.0847$\pm$0.0553 & 25.99 & 39.87 & 35.0 & 82.4 \\
+FIXED & CALCE & (0.0, 0.05) & 0.1111$\pm$0.0626 & 0.0857$\pm$0.0551 & 25.64 & 39.71 & 38.8 & 83.7 \\
+FIXED & CALCE & (0.2, 0.0) & 0.1562$\pm$0.0716 & 0.1310$\pm$0.0648 & 23.78 & 39.76 & 14.1 & 85.4 \\
+FIXED & CALCE & (0.2, 0.05) & 0.1516$\pm$0.0654 & 0.1262$\pm$0.0588 & 23.87 & 39.52 & 13.4 & 85.4 \\
+FIXED & NASA & (0.0, 0.0) & 0.0436$\pm$0.0469 & 0.0372$\pm$0.0413 & 20.26 & 30.33 & 64.2 & 84.8 \\
+FIXED & NASA & (0.0, 0.05) & 0.0449$\pm$0.0461 & 0.0386$\pm$0.0406 & 20.92 & 30.33 & 65.5 & 83.5 \\
+FIXED & NASA & (0.2, 0.0) & 0.0386$\pm$0.0272 & 0.0319$\pm$0.0240 & 20.06 & 32.30 & 79.5 & 84.8 \\
+FIXED & NASA & (0.2, 0.05) & 0.0354$\pm$0.0239 & 0.0284$\pm$0.0195 & 17.42 & 27.04 & 73.1 & 90.0 \\
+\hline
+\end{tabular}
+\end{table}

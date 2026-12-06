@@ -23,12 +23,21 @@ from src.utils.logger import setup_logger
 logger = setup_logger("provenance")
 
 
+_SHA256_CACHE: Dict[Tuple[str, int, int], str] = {}
+
+
 def compute_sha256(filepath: Path) -> str:
+    st = filepath.stat()
+    key = (str(filepath.resolve()), st.st_mtime_ns, st.st_size)
+    if key in _SHA256_CACHE:
+        return _SHA256_CACHE[key]
     h = hashlib.sha256()
     with open(filepath, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
-    return h.hexdigest()
+    digest = h.hexdigest()
+    _SHA256_CACHE[key] = digest
+    return digest
 
 
 def get_git_commit() -> str:
@@ -57,13 +66,13 @@ def check_real_datasets_available(
     nasa_cells: Optional[List[str]] = None,
     calce_cells: Optional[List[str]] = None,
 ) -> Tuple[bool, Dict[str, List[str]]]:
-    """Check whether real .mat (NASA) and .xlsx/.xls (CALCE) files exist in data/raw/."""
+    """Check whether real NASA (.mat or meta.csv+discharge.csv) and CALCE (.xlsx/.xls) files exist."""
     nasa_loader = NASADataLoader(nasa_dir)
     calce_loader = CALCEDataLoader(calce_dir)
     n_cells = nasa_cells if nasa_cells is not None else NASADataLoader.DEFAULT_CELLS
     c_cells = calce_cells if calce_cells is not None else CALCEDataLoader.SUPPORTED_CELLS
 
-    found_nasa = [c for c in n_cells if nasa_loader.find_mat_file(c) is not None]
+    found_nasa = [c for c in n_cells if len(nasa_loader.find_source_files(c)) > 0]
     found_calce = [c for c in c_cells if len(calce_loader.find_excel_files(c)) > 0]
     missing_nasa = [c for c in n_cells if c not in found_nasa]
     missing_calce = [c for c in c_cells if c not in found_calce]
@@ -97,9 +106,9 @@ def load_verified_dataset_cells(
         n_target = nasa_cells if nasa_cells is not None else NASADataLoader.DEFAULT_CELLS
         c_target = calce_cells if calce_cells is not None else CALCEDataLoader.SUPPORTED_CELLS
 
-    has_real_nasa = (len(n_target) == 0) or any(nasa_loader.find_mat_file(c) is not None for c in n_target)
+    has_real_nasa = (len(n_target) == 0) or any(len(nasa_loader.find_source_files(c)) > 0 for c in n_target)
     has_real_calce = (len(c_target) == 0) or any(len(calce_loader.find_excel_files(c)) > 0 for c in c_target)
-    any_real_present = any(nasa_loader.find_mat_file(c) is not None for c in n_target) or any(
+    any_real_present = any(len(nasa_loader.find_source_files(c)) > 0 for c in n_target) or any(
         len(calce_loader.find_excel_files(c)) > 0 for c in c_target
     )
 
@@ -109,21 +118,22 @@ def load_verified_dataset_cells(
         file_records: List[Dict[str, Any]] = []
 
         for cid in n_target:
-            mat_p = nasa_loader.find_mat_file(cid)
-            if mat_p is None:
+            src_files = nasa_loader.find_source_files(cid)
+            if not src_files:
                 logger.warning(f"Real NASA file missing for {cid}; skipping.")
                 continue
             df = nasa_loader.load_cell(cid)
             cells_map[cid] = ("nasa", df)
-            file_records.append({
-                "cell_id": cid,
-                "dataset": "nasa",
-                "path": str(mat_p),
-                "size_bytes": mat_p.stat().st_size,
-                "sha256": compute_sha256(mat_p),
-                "num_cycles": int(len(df)),
-                "first_valid_discharge_capacity": float(df["capacity"].iloc[0]),
-            })
+            for sp in src_files:
+                file_records.append({
+                    "cell_id": cid,
+                    "dataset": "nasa",
+                    "path": str(sp),
+                    "size_bytes": sp.stat().st_size,
+                    "sha256": compute_sha256(sp),
+                    "num_cycles": int(len(df)),
+                    "first_valid_discharge_capacity": float(df["capacity"].iloc[0]),
+                })
 
         for cid in c_target:
             xl_files = calce_loader.find_excel_files(cid)

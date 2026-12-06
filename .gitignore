@@ -35,10 +35,12 @@ env/
 # Environment variables
 .env
 
-# Large raw datasets
+# Large raw datasets & temporary run caches
 data/raw/nasa/*.mat
 data/raw/calce/*.zip
 data/raw/calce/*.xlsx
+data/interim/calce_cache/
+artifacts/*_tmp/
 
 # Notebook Checkpoints
 .ipynb_checkpoints/
@@ -46,3 +48,6 @@ data/raw/calce/*.xlsx
 # OS
 .DS_Store
 Thumbs.db
+
+data/real_dataset/
+data/interim/

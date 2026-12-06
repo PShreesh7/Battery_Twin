@@ -1,7 +1,11 @@
 {
   "provenance": "SYNTHETIC",
   "seed": 42,
+  "mono_mode": "consecutive_pred",
+  "eps": 0.001,
   "diagnosis": {
+    "mono_mode": "consecutive_pred",
+    "eps": 0.001,
     "bug_a_skipped_when_alpha_zero": true,
     "bug_b_shuffled_nonconsecutive_pair_fraction": 0.9942,
     "bug_b_nonconsecutive_pairs": 1718,
@@ -19,12 +23,12 @@
         "g_mono_w": 0.008473
       },
       "fixed_decoupled": {
-        "l_data": 0.814983,
-        "l_res": 0.814922,
-        "l_mono": 0.00661,
-        "g_data": 2.69454,
-        "g_phys_w": 0.538933,
-        "g_mono_w": 0.002693
+        "l_data": 0.814986,
+        "l_res": 0.814924,
+        "l_mono": 0.001892,
+        "g_data": 2.694642,
+        "g_phys_w": 0.538954,
+        "g_mono_w": 0.000778
       }
     }
   }

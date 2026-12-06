@@ -35,6 +35,7 @@ class BatteryTwinInferencePipeline:
         self.plausibility_engine = PhysicalPlausibilityEngine()
         self._cached_models: Dict[str, Any] = {}
         self._cached_scalers: Dict[str, FeatureScaler] = {}
+        self._cached_dfs: Dict[str, pd.DataFrame] = {}
 
     def get_dataset_for_cell(self, cell_id: str) -> str:
         if cell_id.startswith("B0"):
@@ -42,30 +43,48 @@ class BatteryTwinInferencePipeline:
         return "calce"
 
     def load_cell_dataframe(self, cell_id: str) -> pd.DataFrame:
-        """Load real cell telemetry from data/raw if present; otherwise load synthetic demo CSV."""
+        """Load real cell telemetry from data/raw or data/real_dataset if present; otherwise synthetic demo CSV."""
+        if cell_id in self._cached_dfs:
+            return self._cached_dfs[cell_id]
         dname = self.get_dataset_for_cell(cell_id)
         if dname == "nasa":
             real_loader = NASADataLoader(self.data_dir / "nasa")
-            if real_loader.find_mat_file(cell_id) is not None:
-                return real_loader.load_cell(cell_id)
+            if real_loader.find_source_files(cell_id):
+                df = real_loader.load_cell(cell_id)
+                self._cached_dfs[cell_id] = df
+                return df
             csv_fallback = self.data_dir / "nasa" / f"{cell_id}.csv"
             if csv_fallback.exists():
                 df = pd.read_csv(csv_fallback)
                 df.attrs["provenance"] = "REAL_CSV"
+                self._cached_dfs[cell_id] = df
                 return df
-            return SyntheticNASADataLoader(self.synthetic_dir / "nasa").load_cell(cell_id)
+            df = SyntheticNASADataLoader(self.synthetic_dir / "nasa").load_cell(cell_id)
+            self._cached_dfs[cell_id] = df
+            return df
         else:
             real_loader = CALCEDataLoader(self.data_dir / "calce")
             if real_loader.find_excel_files(cell_id):
-                return real_loader.load_cell(cell_id)
+                df = real_loader.load_cell(cell_id)
+                self._cached_dfs[cell_id] = df
+                return df
             csv_fallback = self.data_dir / "calce" / f"{cell_id}.csv"
             if csv_fallback.exists():
                 df = pd.read_csv(csv_fallback)
                 df.attrs["provenance"] = "REAL_CSV"
+                self._cached_dfs[cell_id] = df
                 return df
-            return SyntheticCALCEDataLoader(self.synthetic_dir / "calce").load_cell(cell_id)
+            df = SyntheticCALCEDataLoader(self.synthetic_dir / "calce").load_cell(cell_id)
+            self._cached_dfs[cell_id] = df
+            return df
 
     def get_initial_capacity(self, cell_id: str) -> float:
+        try:
+            df = self.load_cell_dataframe(cell_id)
+            if not df.empty:
+                return float(df["capacity"].iloc[0])
+        except Exception:
+            pass
         nominals = {
             "B0005": 1.8565, "B0006": 2.0353, "B0007": 1.8911, "B0018": 1.8550,
             "CS2_33": 1.100, "CS2_34": 1.100,

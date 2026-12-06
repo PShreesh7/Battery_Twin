@@ -1,16 +1,16 @@
 {
   "experiment_id": "EXP_CALCE_CS2_35_PINN",
   "metadata": {
-    "best_val_loss": 0.004455117043107748
+    "best_val_loss": 0.004689005772686667
   },
   "final_metrics": {
-    "epoch": 62,
-    "train_loss": 0.0028164372686296704,
-    "train_data_loss": 0.0015356248593889176,
-    "train_phys_loss": 0.02561624813824892,
-    "val_loss": 0.004513203050009906,
-    "val_data_loss": 0.0005425423710221366,
-    "val_phys_loss": 0.0794132115940253,
+    "epoch": 47,
+    "train_loss": 0.0020908080307500704,
+    "train_data_loss": 0.001134544428870348,
+    "train_phys_loss": 0.019125271402299405,
+    "val_loss": 0.0054807042858252926,
+    "val_data_loss": 0.0024296787968422803,
+    "val_phys_loss": 0.0610205079946253,
     "lr": 0.00025
   }
 }

@@ -1,6 +1,6 @@
 {
-  "validation_timestamp": "2026-09-02T17:42:08.488920",
-  "overall_status": "PASS",
+  "validation_timestamp": "2026-12-06T19:24:33.646551",
+  "overall_status": "WARNING",
   "datasets": {
     "nasa_pcoe": {
       "dataset_name": "NASA_PCoE",
@@ -16,13 +16,17 @@
       "infinite_counts": {},
       "duplicate_cycles": 0,
       "broken_cycles": 0,
-      "out_of_bounds_violations": {},
-      "status": "PASS"
+      "out_of_bounds_violations": {
+        "voltage_min": 24
+      },
+      "status": "WARNING"
     },
     "calce_cs2": {
       "dataset_name": "CALCE_CS2",
-      "total_records": 2500,
+      "total_records": 5662,
       "cells": [
+        "CS2_33",
+        "CS2_34",
         "CS2_35",
         "CS2_36",
         "CS2_37",
@@ -33,8 +37,11 @@
       "infinite_counts": {},
       "duplicate_cycles": 0,
       "broken_cycles": 0,
-      "out_of_bounds_violations": {},
-      "status": "PASS"
+      "out_of_bounds_violations": {
+        "capacity": 45,
+        "soh": 3
+      },
+      "status": "WARNING"
     }
   }
 }

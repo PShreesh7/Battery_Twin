@@ -18,6 +18,7 @@ CALCE CS2 Battery Dataset Loader.
 """
 
 import hashlib
+import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -356,8 +357,33 @@ def parse_calce_xlsx_files(
     return df
 
 
+_CALCE_CELL_CACHE: Dict[str, pd.DataFrame] = {}
+
+
+def _has_calce_real_files(directory: Path) -> bool:
+    if not directory.is_dir():
+        return False
+    return any(
+        p.suffix.lower() in {".xlsx", ".xls"} and not p.name.startswith("~$")
+        for p in directory.rglob("*")
+        if p.is_file()
+    )
+
+
+def resolve_real_calce_dir(raw_dir: Union[str, Path] = "data/raw/calce") -> Path:
+    """Resolve real CALCE directory, falling back to data/real_dataset/calce when data/raw/calce is empty."""
+    p = Path(raw_dir)
+    if _has_calce_real_files(p):
+        return p
+    default_raw = Path("data/raw/calce")
+    alt_real = Path("data/real_dataset/calce")
+    if p == default_raw and _has_calce_real_files(alt_real):
+        return alt_real
+    return p
+
+
 class CALCEDataLoader:
-    """Real CALCE CS2 Battery Dataset Loader reading .xlsx/.xls files from data/raw/calce/."""
+    """Real CALCE CS2 Battery Dataset Loader reading .xlsx/.xls files from data/raw/calce/ or data/real_dataset/calce/."""
 
     SUPPORTED_CELLS = ["CS2_33", "CS2_34", "CS2_35", "CS2_36", "CS2_37", "CS2_38"]
 
@@ -365,9 +391,11 @@ class CALCEDataLoader:
         self,
         raw_dir: Union[str, Path] = "data/raw/calce",
         duplicate_report_path: Optional[Union[str, Path]] = "results/data_checks/calce_duplicate_report.csv",
+        cache_dir: Optional[Union[str, Path]] = "data/interim/calce_cache",
     ):
-        self.raw_dir = Path(raw_dir)
+        self.raw_dir = resolve_real_calce_dir(raw_dir)
         self.duplicate_report_path = duplicate_report_path
+        self.cache_dir = Path(cache_dir) if cache_dir is not None else None
 
     def find_excel_files(self, cell_id: str) -> List[Path]:
         cell_dir = self.raw_dir / cell_id
@@ -394,17 +422,72 @@ class CALCEDataLoader:
         )
         return prefixed
 
+    @staticmethod
+    def _fingerprint_files(files: List[Path]) -> str:
+        h = hashlib.sha256()
+        for p in files:
+            h.update(f"{p.name}:{_sha256_file(p)}|".encode("utf-8"))
+        return h.hexdigest()
+
     def load_cell(self, cell_id: str) -> pd.DataFrame:
-        """Load cycle-level dataset strictly from real CALCE Excel files."""
+        """Load cycle-level dataset strictly from real CALCE Excel files (with SHA-256 verified cache)."""
         files = self.find_excel_files(cell_id)
         if not files:
             raise FileNotFoundError(
                 f"Real CALCE Excel files for {cell_id} not found. "
                 f"Expected {self.raw_dir / cell_id / '*.xlsx'} or {self.raw_dir / f'{cell_id}.xlsx'}. "
-                "Do NOT use synthetic CSVs for research benchmarks; place official CALCE CS2 .xlsx files in data/raw/calce/."
+                "Do NOT use synthetic CSVs for research benchmarks; place official CALCE CS2 .xlsx files in data/real_dataset/calce/ or data/raw/calce/."
             )
+
+        use_cache = (self.cache_dir is not None) and ("fixtures" not in str(self.raw_dir).lower())
+        fp = self._fingerprint_files(files) if use_cache else ""
+        cache_key = f"{cell_id}_{fp[:16]}"
+
+        if use_cache and cache_key in _CALCE_CELL_CACHE:
+            df_cached = _CALCE_CELL_CACHE[cache_key].copy(deep=True)
+            df_cached.attrs = dict(_CALCE_CELL_CACHE[cache_key].attrs)
+            if self.duplicate_report_path is not None:
+                _write_duplicate_report(df_cached.attrs.get("duplicate_events", []), Path(self.duplicate_report_path))
+            return df_cached
+
+        if use_cache:
+            csv_cache = self.cache_dir / f"{cache_key}.csv"
+            meta_cache = self.cache_dir / f"{cache_key}.json"
+            if csv_cache.is_file() and meta_cache.is_file():
+                logger.info(f"Loading SHA-256 verified CALCE cache for {cell_id}: {csv_cache}")
+                df_cached = pd.read_csv(csv_cache)
+                with open(meta_cache, "r", encoding="utf-8") as f:
+                    meta_attrs = json.load(f)
+                df_cached.attrs.update(meta_attrs)
+                if self.duplicate_report_path is not None:
+                    _write_duplicate_report(df_cached.attrs.get("duplicate_events", []), Path(self.duplicate_report_path))
+                _CALCE_CELL_CACHE[cache_key] = df_cached
+                return df_cached.copy(deep=True)
+
         logger.info(f"Parsing {len(files)} real CALCE Excel file(s) for {cell_id}...")
-        return parse_calce_xlsx_files(files, cell_id=cell_id, duplicate_report_path=self.duplicate_report_path)
+        df = parse_calce_xlsx_files(files, cell_id=cell_id, duplicate_report_path=self.duplicate_report_path)
+
+        if use_cache:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            csv_cache = self.cache_dir / f"{cache_key}.csv"
+            meta_cache = self.cache_dir / f"{cache_key}.json"
+            df.to_csv(csv_cache, index=False)
+            meta_attrs = {
+                "provenance": df.attrs.get("provenance", "REAL"),
+                "source_files": df.attrs.get("source_files", []),
+                "skipped_duplicate_files": df.attrs.get("skipped_duplicate_files", []),
+                "duplicate_events": df.attrs.get("duplicate_events", []),
+                "has_cell_temperature": bool(df.attrs.get("has_cell_temperature", False)),
+                "soh_definition": df.attrs.get("soh_definition", "capacity / first_valid_discharge_capacity"),
+                "first_valid_discharge_capacity": float(df.attrs.get("first_valid_discharge_capacity", df["capacity"].iloc[0])),
+                "dropped_non_discharge_or_short_cycles": int(df.attrs.get("dropped_non_discharge_or_short_cycles", 0)),
+                "fingerprint": fp,
+            }
+            with open(meta_cache, "w", encoding="utf-8") as f:
+                json.dump(meta_attrs, f, indent=2)
+            _CALCE_CELL_CACHE[cache_key] = df
+
+        return df
 
     def load_all(self, cell_ids: Optional[List[str]] = None) -> pd.DataFrame:
         if cell_ids is None:

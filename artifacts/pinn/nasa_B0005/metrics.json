@@ -1,16 +1,16 @@
 {
   "experiment_id": "EXP_NASA_B0005_PINN",
   "metadata": {
-    "best_val_loss": 0.007105662254616618
+    "best_val_loss": 0.008458750788122416
   },
   "final_metrics": {
-    "epoch": 85,
-    "train_loss": 0.008403844820956389,
-    "train_data_loss": 0.0057759195333346725,
-    "train_phys_loss": 0.05255850528677305,
-    "val_loss": 0.008874615654349327,
-    "val_data_loss": 0.0036070182686671615,
-    "val_phys_loss": 0.10535194352269173,
-    "lr": 0.000125
+    "epoch": 57,
+    "train_loss": 0.011379051953554153,
+    "train_data_loss": 0.008879603662838539,
+    "train_phys_loss": 0.049988962089022,
+    "val_loss": 0.011007487773895264,
+    "val_data_loss": 0.004893464734777808,
+    "val_phys_loss": 0.12228044867515564,
+    "lr": 0.00025
   }
 }

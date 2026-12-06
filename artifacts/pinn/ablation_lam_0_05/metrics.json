@@ -1,16 +1,16 @@
 {
   "experiment_id": "EXP_ABLATION_LAM_0_05",
   "metadata": {
-    "best_val_loss": 0.0071500265039503574
+    "best_val_loss": 0.02315411437302828
   },
   "final_metrics": {
-    "epoch": 66,
-    "train_loss": 0.00912159588187933,
-    "train_data_loss": 0.006476954013730089,
-    "train_phys_loss": 0.05289283270637194,
-    "val_loss": 0.00819009356200695,
-    "val_data_loss": 0.0026380751514807343,
-    "val_phys_loss": 0.11104036867618561,
-    "lr": 6.25e-05
+    "epoch": 34,
+    "train_loss": 0.02120729039112727,
+    "train_data_loss": 0.01827729307115078,
+    "train_phys_loss": 0.05859995074570179,
+    "val_loss": 0.028139034286141396,
+    "val_data_loss": 0.02462495770305395,
+    "val_phys_loss": 0.07028153166174889,
+    "lr": 0.00025
   }
 }

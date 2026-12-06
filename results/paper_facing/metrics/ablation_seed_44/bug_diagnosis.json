@@ -1,0 +1,35 @@
+{
+  "provenance": "REAL",
+  "seed": 44,
+  "mono_mode": "consecutive_pred",
+  "eps": 0.001,
+  "diagnosis": {
+    "mono_mode": "consecutive_pred",
+    "eps": 0.001,
+    "bug_a_skipped_when_alpha_zero": true,
+    "bug_b_shuffled_nonconsecutive_pair_fraction": 0.9983,
+    "bug_b_nonconsecutive_pairs": 3490,
+    "bug_b_total_pairs": 3496,
+    "bug_c_zscored_cycle_clamped_fraction": 0.7868,
+    "bug_c_clamped_samples": 2937,
+    "bug_c_total_samples": 3733,
+    "sample_cell_gradient_diagnostics_alpha0.2_beta0.05": {
+      "current_coupled": {
+        "l_data": 0.838021,
+        "l_res": 1.022629,
+        "l_mono": 0.019215,
+        "g_data": 2.707655,
+        "g_phys_w": 0.605553,
+        "g_mono_w": 0.009542
+      },
+      "fixed_decoupled": {
+        "l_data": 0.936902,
+        "l_res": 0.937049,
+        "l_mono": 0.002099,
+        "g_data": 2.98296,
+        "g_phys_w": 0.597859,
+        "g_mono_w": 0.000812
+      }
+    }
+  }
+}

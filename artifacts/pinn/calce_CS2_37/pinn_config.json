@@ -1,9 +1,9 @@
 {
   "equation_name": "power_law",
   "physics_params": {
-    "q0": 1.091516958586969,
-    "alpha": 0.0011183907901954077,
-    "beta": 0.9036739230697768
+    "q0": 1.089628581764536,
+    "alpha": 0.0026304150003922675,
+    "beta": 0.6623572816372841
   },
   "lambda_physics": 0.05,
   "gamma_monotonicity": 0.5,

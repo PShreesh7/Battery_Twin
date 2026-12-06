@@ -9,19 +9,19 @@
   ],
   "means": {
     "cycle": 50.5,
-    "voltage_mean": 3.4744500000000005,
-    "current_mean": -1.9790500000000002,
-    "temp_mean": 25.767335,
-    "temp_max": 37.474676,
-    "capacity_prev": 1.722284
+    "voltage_mean": 3.4980855,
+    "current_mean": -1.8754383200000004,
+    "temp_mean": 32.17413121,
+    "temp_max": 38.99260794,
+    "capacity_prev": 1.7161239999999998
   },
   "stds": {
     "cycle": 29.011491975882016,
-    "voltage_mean": 0.026339441178889172,
-    "current_mean": 0.00968761054026213,
-    "temp_mean": 0.7401351732090646,
-    "temp_max": 0.971604881565973,
-    "capacity_prev": 0.1600071177204693
+    "voltage_mean": 0.05511955896645551,
+    "current_mean": 0.10192770299767093,
+    "temp_mean": 0.7804384793676193,
+    "temp_max": 1.1206634427805902,
+    "capacity_prev": 0.19112286924759775
   },
   "is_fitted": true
 }
